@@ -166,6 +166,33 @@ body.pdf-mode .title small{display:none}
   #map,#imap,#smap{height:380px}
   footer{break-inside:avoid;margin-top:12px}
 }
+.bizwrap{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.bizpane{height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f8f9fa}
+.bizpane iframe{width:100%;height:100%;border:0}
+.kk{display:grid;grid-template-columns:1fr 480px;height:100%;background:#fff}
+.kk .hero{position:relative;background:#222 center/cover no-repeat;min-height:260px}
+.kk .hero .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff}
+.kk .hero .cap b{font-size:18px;display:block}
+.kk .hero .cap span{font-size:12.5px;opacity:.9}
+.kk .hero .tag{position:absolute;left:14px;top:14px;background:#fee500;color:#191919;font-weight:800;font-size:12px;border-radius:999px;padding:5px 10px}
+.kk .crop{overflow:hidden;height:100%;border-left:1px solid var(--line)}
+.kk .crop iframe{width:480px;height:calc(100% + 345px);margin-top:-345px;border:0;display:block}
+@media (max-width:1100px){.kk{grid-template-columns:1fr;grid-template-rows:240px 1fr}.kk .crop{border-left:0;display:flex;justify-content:center}}
+.bizinfo{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bizinfo h3{margin:0;font-size:17px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.bizinfo h3 img{width:32px;height:32px}
+.bizinfo p{margin:0;font-size:13px;color:var(--ink)}
+.bizinfo .tel{font-size:20px;font-weight:800;color:var(--g);text-decoration:none}
+.bizinfo .mapbtn{display:block;text-align:center;border-radius:10px;padding:10px;text-decoration:none;font-size:14px}
+#segBiz button.on[data-m=kakao]{background:#fee500;color:#191919}
+#segBiz button.on[data-m=naver]{background:#03c75a;color:#fff}
+.nvcard{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:linear-gradient(160deg,#e9fbf1,#fff)}
+.nvcard .big{font-size:22px;font-weight:800;color:#03a94e}
+.nvcard a{background:#03c75a;color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:14px 22px;font-size:16px}
+.nvcard small{color:var(--mut);max-width:440px;line-height:1.5}
+body.pdf-mode #bizmap{display:none}
+@media print{#bizmap{display:none}}
+@media (max-width:1100px){.bizwrap{grid-template-columns:1fr}}
 @media (max-width:1100px){.grid2,.grid3,footer .wrap{grid-template-columns:1fr}.info{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}#map{height:420px}}
 @media (max-width:640px){.title small,.ad .tag{display:none}.title h1{font-size:19px}.infra{grid-template-columns:1fr}.office{flex-direction:column}}
 </style>
@@ -254,6 +281,23 @@ body.pdf-mode .title small{display:none}
     <h2 style="font-size:15px;margin:16px 0 8px">점포 목록</h2>
     <div class="ctl"><input id="sQ" placeholder="상호·업종 검색 (예: 카페, 학원, 편의점)" style="flex:1;min-width:220px"><select id="sCat"></select><span class="note" id="sCnt"></span></div>
     <div class="tblwrap" id="sList" style="max-height:380px"></div>
+  </section>
+  <section class="blk card" id="bizmap">
+    <h2>📍 카카오맵 · 네이버지도에서 보는 세종국제부동산 <span class="chip">한누리대로 169</span>
+      <span class="r seg" id="segBiz"><button data-m="kakao" class="on">카카오맵</button><button data-m="naver">네이버지도</button></span></h2>
+    <div class="bizwrap">
+      <div><div class="bizpane" id="bizKakao"></div><div class="bizpane" id="bizNaver" hidden></div></div>
+      <aside class="bizinfo">
+        <h3><img src="assets/logo.png" width="32" height="32" alt="">세종국제공인중개사사무소</h3>
+        <p>대표 <b>이영숙</b></p>
+        <a class="tel" href="tel:01051585800">☎ 010-5158-5800</a>
+        <p>📍 세종시 한누리대로 169 세종국제부동산<br>(나성동, 세종행복타워 107호)</p>
+        <p style="color:var(--mut);font-size:12px">아파트 매매 · 전세 · 월세 · 상가 · 분양 · 토지 상담</p>
+        <a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵 장소 열기</a>
+        <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48023,127.26185" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+        <a class="mapbtn naver" href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">🟢 네이버 플레이스 열기</a>
+      </aside>
+    </div>
   </section>
 </div></main>
 
@@ -661,6 +705,55 @@ $('#btnPdf').addEventListener('click', async () => {
   } catch (err) { console.error(err); alert('PDF 생성 중 오류가 발생했습니다. 인쇄 창에서 "PDF로 저장"을 이용해 주세요.'); }
   document.body.classList.remove('pdf-mode'); refreshMaps(); recenter(); b.disabled = false; b.textContent = '📄 PDF';
 });
+
+// ---------- 카카오맵 · 네이버지도 ----------
+// 지도 API 키를 넣으면 카카오/네이버 지도가 직접 그려집니다 (세종국제부동산 위치가 중심 + 마커).
+//  - 카카오: developers.kakao.com → 앱 생성 → JavaScript 키, 플랫폼 Web에 사이트 도메인 등록
+//  - 네이버: console.ncloud.com → Maps → Application 등록 → Client ID(ncpKeyId), Web 서비스 URL 등록
+// 키가 없으면 카카오맵은 세종국제공인중개사사무소 장소 페이지를, 네이버는 플레이스 바로가기를 보여줍니다.
+const KAKAO_JS_KEY = '';
+const NAVER_MAP_KEY = '';
+const BIZ = { name: '세종국제부동산', full: '세종국제공인중개사사무소', ll: OFFICE, kakao: 'https://place.map.kakao.com/655634787', naver: 'https://naver.me/xS1NrQVr' };
+const loadScript = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+const bizDone = {};
+async function showBiz(m) {
+  document.querySelectorAll('#segBiz button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#bizKakao').hidden = m !== 'kakao'; $('#bizNaver').hidden = m !== 'naver';
+  if (bizDone[m]) return; bizDone[m] = true;
+  const label = `<div style="padding:6px 10px;font-weight:800;font-size:13px;white-space:nowrap">🏠 ${BIZ.name} ☎ 010-5158-5800</div>`;
+  if (m === 'kakao') {
+    const el = $('#bizKakao');
+    if (KAKAO_JS_KEY) {
+      try {
+        await loadScript(`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false`);
+        kakao.maps.load(() => {
+          const pos = new kakao.maps.LatLng(...BIZ.ll);
+          const km = new kakao.maps.Map(el, { center: pos, level: 3 });
+          const mk = new kakao.maps.Marker({ position: pos, map: km });
+          new kakao.maps.InfoWindow({ content: label }).open(km, mk);
+        });
+        return;
+      } catch (e) { console.warn('카카오 지도 API 로드 실패', e); }
+    }
+    // 카카오 장소페이지 상단 로드뷰 사진(이면도로 방향)은 잘라내고, BRT 한누리대로변 사진을 대신 표시
+    el.innerHTML = `<div class="kk"><div class="hero" style="background-image:url('assets/office-building.webp')"><span class="tag">카카오맵</span><div class="cap"><b>${BIZ.full}</b><span>BRT 한누리대로변 · 세종행복타워 1동 107호 · ☎ 010-5158-5800</span></div></div><div class="crop"><iframe src="${BIZ.kakao}" title="카카오맵 - ${BIZ.full}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>`;
+  } else {
+    const el = $('#bizNaver');
+    if (NAVER_MAP_KEY) {
+      try {
+        await loadScript(`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${NAVER_MAP_KEY}`);
+        const pos = new naver.maps.LatLng(...BIZ.ll);
+        const nm = new naver.maps.Map(el, { center: pos, zoom: 17 });
+        const mk = new naver.maps.Marker({ position: pos, map: nm });
+        new naver.maps.InfoWindow({ content: label }).open(nm, mk);
+        return;
+      } catch (e) { console.warn('네이버 지도 API 로드 실패', e); }
+    }
+    el.innerHTML = `<div class="nvcard"><div class="big">🟢 네이버 플레이스</div><div style="font-size:18px;font-weight:800;color:var(--navy)">${BIZ.full}</div><div>세종시 한누리대로 169 세종국제부동산 (세종행복타워 107호)<br>☎ 010-5158-5800</div><a href="${BIZ.naver}" target="_blank" rel="noopener">네이버지도에서 세종국제부동산 보기 →</a><small>네이버는 지도를 다른 홈페이지 안에 바로 띄우는 것을 허용하지 않아 새 창으로 열립니다. 네이버 지도 API 키를 등록하면 이 자리에 네이버 지도가 바로 표시됩니다.</small></div>`;
+  }
+}
+$('#segBiz').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showBiz(b.dataset.m); });
+showBiz('kakao');
 
 initPickers();
 setPeriod('month'); render();
