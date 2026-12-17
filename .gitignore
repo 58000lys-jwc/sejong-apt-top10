@@ -1,0 +1,6 @@
+# 공공데이터포털 API 키 (공개 금지)
+build/config.json
+# 수집 원본 데이터 (재수집 가능, 용량 큼)
+build/raw/
+.claude/
+node_modules/
