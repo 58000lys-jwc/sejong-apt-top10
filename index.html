@@ -15,7 +15,9 @@ body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;ba
 a{color:inherit}
 .wrap{max-width:1440px;margin:0 auto;padding:0 20px}
 header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:2000;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+header .wrap{display:flex;align-items:center;height:64px;gap:10px}
+header .title{margin-right:auto}
+@media print{header .maps-wrap{display:none!important}}
 .title{display:flex;align-items:baseline;gap:12px}
 .title h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .title h1 em{font-style:normal;color:var(--g2)}
@@ -121,7 +123,9 @@ footer .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;padding-top:2
 .omk{background:var(--g);color:#fff;font-weight:800;border-radius:8px;padding:6px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35);font-size:13px;position:relative;width:auto!important;height:auto!important}
 .omk:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--g)}
 .links{display:flex;gap:8px;margin-top:10px}
-.links a{font-size:12px;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;text-decoration:none}
+.links{flex-wrap:wrap}.links a{font-size:12px;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;text-decoration:none}
+.mapbtn{font-weight:700}.mapbtn.kakao{background:#fee500!important;color:#191919!important}.mapbtn.naver{background:#03c75a!important;color:#fff!important}
+.ad .maps{display:flex;gap:4px;margin-left:6px}.ad .maps a{font-size:10.5px;font-weight:800;border-radius:6px;padding:3px 6px;text-decoration:none}
 .copy{font-size:11px;color:#8193a8;text-align:center;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
 #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:3000;cursor:zoom-out}
 #lightbox img{max-width:90vw;max-height:90vh;border-radius:10px}
@@ -174,6 +178,7 @@ body.pdf-mode .title small{display:none}
       <img src="assets/logo.png" width="30" height="30" alt="세종국제부동산 로고">
       <span><span class="tag">매매·전세·월세·분양 상담</span><b>세종국제부동산</b> <span class="ph">010-5158-5800</span><span class="addr">📍 한누리대로 169 세종국제부동산 (나성동 세종행복타워 107호)</span></span>
     </a>
+    <span class="ad maps-wrap" style="padding:4px 6px;gap:4px"><span class="maps" style="margin:0"><a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">카카오맵</a><a class="mapbtn naver" href="https://map.naver.com/p/search/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C" target="_blank" rel="noopener">네이버지도</a></span></span>
   </div>
 </header>
 
@@ -264,8 +269,9 @@ body.pdf-mode .title small{display:none}
           <p>📍 세종시 한누리대로 169 세종국제부동산 (나성동, 세종행복타워 107호)</p>
           <p style="font-size:12.5px;color:#9fb0c6">아파트 매매 · 전세 · 월세 · 상가 · 분양 · 토지 상담 / 세종 BRT 나성동 인근</p>
           <div class="links">
-            <a href="https://map.kakao.com/?q=%EC%84%B8%EC%A2%85%20%ED%95%9C%EB%88%84%EB%A6%AC%EB%8C%80%EB%A1%9C%20169" target="_blank" rel="noopener">카카오맵 길찾기</a>
-            <a href="https://map.naver.com/p/search/%EC%84%B8%EC%A2%85%20%ED%95%9C%EB%88%84%EB%A6%AC%EB%8C%80%EB%A1%9C%20169" target="_blank" rel="noopener">네이버지도 길찾기</a>
+            <a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵에서 보기</a>
+            <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48023,127.26185" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+            <a class="mapbtn naver" href="https://map.naver.com/p/search/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C" target="_blank" rel="noopener">🟢 네이버지도에서 보기</a>
           </div>
         </div>
       </div>
@@ -275,7 +281,10 @@ body.pdf-mode .title small{display:none}
         <img src="assets/office-building.webp" alt="세종행복타워">
       </div>
     </div>
-    <div><h3 style="margin:0 0 10px;color:#fff;font-size:16px">🧭 찾아오시는 길</h3><div id="omap"></div></div>
+    <div><h3 style="margin:0 0 10px;color:#fff;font-size:16px">🧭 찾아오시는 길</h3>
+      <div class="links" style="margin:0 0 10px"><a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵에서 보기</a>
+            <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48023,127.26185" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+            <a class="mapbtn naver" href="https://map.naver.com/p/search/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C" target="_blank" rel="noopener">🟢 네이버지도에서 보기</a></div><div id="omap"></div></div>
   </div>
   <div class="copy">데이터: 국토교통부 아파트 매매·전월세 실거래가(공공데이터포털), 소상공인시장진흥공단 상가(상권)정보, © OpenStreetMap contributors · <span id="genAt"></span> · 실거래가는 계약 후 30일 내 신고되어 최근 거래는 추가될 수 있습니다.</div>
 </footer>
@@ -593,7 +602,7 @@ segBind('#segType', 't', 't', Number); $('#segType').addEventListener('click', (
 // ---------- 사무소 약도 ----------
 const omap = L.map('omap', { scrollWheelZoom: false }).setView(OFFICE, 17); tile().addTo(omap);
 L.marker(OFFICE, { icon: L.divIcon({ className: 'omk', html: '🏠 세종국제공인중개사사무소', iconSize: null, iconAnchor: [95, 40] }) }).addTo(omap);
-L.circleMarker(OFFICE, { radius: 7, color: '#fff', weight: 3, fillColor: '#2f9e44', fillOpacity: 1 }).bindPopup('<b>세종국제공인중개사사무소</b><br>세종시 한누리대로 169<br>세종행복타워 107호<br>☎ 010-5158-5800').addTo(omap);
+L.circleMarker(OFFICE, { radius: 7, color: '#fff', weight: 3, fillColor: '#2f9e44', fillOpacity: 1 }).bindPopup('<b>세종국제공인중개사사무소</b><br>세종시 한누리대로 169 세종국제부동산<br>세종행복타워 107호<br>☎ 010-5158-5800<br><a href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48023,127.26185" target="_blank" rel="noopener">길찾기</a> · <a href="https://map.naver.com/p/search/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C" target="_blank" rel="noopener">네이버지도</a>').addTo(omap);
 D.pois.filter(p => p[0] === 'brt' && dist(OFFICE, [p[2], p[3]]) < 700).forEach(p => L.circleMarker([p[2], p[3]], { radius: 6, color: '#fff', weight: 2, fillColor: '#e03131', fillOpacity: 1 }).bindTooltip('🚍 BRT ' + esc(p[1]) + ' · ' + mtxt(dist(OFFICE, [p[2], p[3]])), { permanent: true, direction: 'right', className: 'mlabel' }).addTo(omap));
 
 // 사진 확대
