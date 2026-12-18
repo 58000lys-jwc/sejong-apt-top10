@@ -269,6 +269,13 @@ body.pdf-mode #bizmap{display:none}
     <div id="aucBody"></div>
   </section>
 
+  <section class="blk card" id="rentSec">
+    <h2>🏷️ 상가 임대료(월세) · 공실률 <span class="chip" id="rentChip">세종시</span><span class="r note" id="rentNote"></span></h2>
+    <div id="rentRone"></div>
+    <h2 style="font-size:15px;margin:16px 0 8px">📍 동별 월세 시세 <span class="note">최근 12개월 · 상업지역 오피스텔(근생 복합건물 포함) 월세 실거래 · 3.3㎡(평)당 환산</span></h2>
+    <div class="grid3"><div class="tblwrap" id="rentDong" style="max-height:340px"></div><div style="height:320px"><canvas id="rentChart"></canvas></div></div>
+  </section>
+
   <section class="blk card">
     <h2>🏢 상가 반경 300m 아파트 · 생활인프라 <span class="chip">가장 가까운 시설 · 300m 안 개수</span><span class="r note">도보 80m/분 기준 직선거리</span></h2>
     <div class="grid3">
@@ -561,6 +568,42 @@ function renderAuction() {
   $('#aucBody').querySelectorAll('a[data-b]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); st.pin = true; select(+a.dataset.b, true); $('#detail').scrollIntoView({ behavior: 'smooth' }); }));
 }
 
+
+// ---------- 상가 임대료(월세) · 공실률 ----------
+let rentChart, roneChart;
+function renderRent() {
+  const R = S.rent;
+  if (R && R.tables && R.tables.length) {
+    const tbls = R.tables;
+    $('#rentChip').textContent = '한국부동산원 상업용부동산 임대동향조사';
+    $('#rentNote').textContent = '수집 ' + R.fetched.slice(0, 10);
+    $('#rentRone').innerHTML = '<div class="ctl"><select id="roneTbl">' + tbls.map((t, i) => '<option value="' + i + '">' + esc(t.nm) + '</option>').join('') + '</select></div><div class="grid3"><div class="tblwrap" id="roneTbl2" style="max-height:320px"></div><div style="height:300px"><canvas id="roneChart"></canvas></div></div>';
+    const draw = i => {
+      const t = tbls[i];
+      const ser = t.series.slice().sort((a, b) => (a.cls === '전국') - (b.cls === '전국') || a.full.localeCompare(b.full, 'ko'));
+      const last = x => x.pts[x.pts.length - 1], prev = x => x.pts[x.pts.length - 2];
+      $('#roneTbl2').innerHTML = '<table><tr><th>지역·상권</th><th>항목</th><th class="r">최근</th><th class="r">직전</th><th class="r">증감</th><th>시점</th></tr>' + ser.map(x => { const l = last(x), p = prev(x); const d = p ? l[2] - p[2] : null; return '<tr><td><b>' + esc(x.full.replace(/^.*?세종[^>]*>\s*/, '세종 ')) + '</b></td><td class="note">' + esc(x.itm) + '</td><td class="r"><b>' + l[2].toLocaleString() + '</b> <span class="note">' + esc(x.ui) + '</span></td><td class="r">' + (p ? p[2].toLocaleString() : '-') + '</td><td class="r" style="color:' + (d > 0 ? '#e03131' : d < 0 ? '#1c7ed6' : 'inherit') + '">' + (d == null ? '-' : (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(Math.round(d * 100) / 100)) + '</td><td class="note">' + esc(l[1]) + '</td></tr>'; }).join('') + '</table>';
+      if (roneChart) roneChart.destroy();
+      const COL = ['#e8590c', '#1c7ed6', '#2f9e44', '#7048e8', '#f08c00', '#c2255c', '#0ca678', '#868e96'];
+      const labels = [...new Set(ser.flatMap(x => x.pts.map(p => p[1])))];
+      roneChart = new Chart($('#roneChart'), { type: 'line', data: { labels, datasets: ser.slice(0, 8).map((x, k) => ({ label: x.full.split('>').pop().trim() + (ser.filter(y => y.full === x.full).length > 1 ? ' ' + x.itm : ''), data: labels.map(l => (x.pts.find(p => p[1] === l) || [])[2] ?? null), borderColor: COL[k % 8], backgroundColor: COL[k % 8], borderDash: x.cls === '전국' ? [5, 4] : [], spanGaps: true, tension: .25 })) }, options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } } });
+    };
+    $('#roneTbl').addEventListener('change', e => draw(+e.target.value)); draw(0);
+  } else {
+    $('#rentChip').textContent = '세종시';
+    $('#rentRone').innerHTML = '<div class="callout" style="margin:0">상가(중대형·소규모·집합상가)의 <b>상권별 ㎡당 월 임대료·공실률·임대가격지수</b>는 한국부동산원 「상업용부동산 임대동향조사」(분기)로만 공개됩니다. R-ONE 인증키를 <code>build/config.json</code>의 <code>roneKey</code>에 넣고 <code>node build/fetch_rone.mjs</code> → <code>node build/build_sangga.mjs</code>를 실행하면 이 자리에 세종 상권 임대료 표와 추이 그래프가 자동으로 표시됩니다. <a href="https://www.reb.or.kr/r-one/" target="_blank" rel="noopener">R-ONE 부동산통계 바로가기 →</a></div>';
+  }
+  // 동별 월세 시세 (오피스텔 월세 실거래)
+  const from = (() => { const d = toDate(MAXD); d.setFullYear(d.getFullYear() - 1); return toInt(d); })();
+  const g = {};
+  S.deals.filter(d => d[1] === 2 && d[2] > from && d[5] > 0).forEach(d => { const k = dongOf(BL[d[0]]); (g[k] ||= []).push(d); });
+  const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
+  const rows = Object.entries(g).map(([k, a]) => ({ k, n: a.length, rent: med(a.map(d => d[4])), dep: med(a.map(d => d[3])), py: med(a.map(d => d[4] / py(d[5]))), ar: med(a.map(d => d[5])) })).filter(r => r.n >= 3).sort((a, b) => b.py - a.py);
+  $('#rentDong').innerHTML = rows.length ? '<table><tr><th>#</th><th>동</th><th class="r">평당 월세</th><th class="r">중위 보증금/월세</th><th class="r">중위 면적</th><th class="r">거래</th></tr>' + rows.map((r, i) => '<tr><td class="note">' + (i + 1) + '</td><td><b>' + esc(r.k) + '</b></td><td class="r"><b>' + (Math.round(r.py * 10) / 10) + '만</b></td><td class="r">' + won(r.dep) + ' / ' + r.rent + '만</td><td class="r">' + r.ar + '㎡</td><td class="r">' + r.n + '건</td></tr>').join('') + '</table>' : '<div class="empty">최근 12개월 월세 거래가 없습니다.</div>';
+  if (rentChart) rentChart.destroy();
+  rentChart = new Chart($('#rentChart'), { type: 'bar', data: { labels: rows.map(r => r.k), datasets: [{ label: '평당 월세(만원, 중위값)', data: rows.map(r => Math.round(r.py * 10) / 10), backgroundColor: '#7048e8cc' }] }, options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+}
+
 // ---------- 300m 아파트 · 생활인프라 ----------
 const ICAT = {
   brt: ['BRT 정류장', '🚍', '#e03131'], bus: ['지선버스 정류장', '🚌', '#1c7ed6'], mart: ['마트·슈퍼', '🛒', '#2f9e44'],
@@ -740,6 +783,7 @@ $('#dataNote').textContent = `실거래 ${fmtD(MIND)} ~ ${fmtD(MAXD)} (최신 �
 showBiz('kakao');
 initPickers();
 renderAuction();
+renderRent();
 setPeriod('year'); render();
 window.addEventListener('load', () => { refreshMaps(); if (st.sel != null) { renderNear(BL[st.sel]); renderStores(BL[st.sel]); } });
 </script>

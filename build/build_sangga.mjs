@@ -8,6 +8,7 @@ const has = p => fs.existsSync(here('./raw/' + p));
 const nrg = R('nrg_trade.json'), offi = R('offi_rent.json'), stores = R('stores.json');
 const bld = has('bld.json') ? R('bld.json') : {};
 const onbid = has('onbid.json') ? R('onbid.json') : [];
+const rone = has('rone.json') ? R('rone.json') : null; // 한국부동산원 상업용부동산 임대동향 (fetch_rone.mjs)
 const num = s => +String(s ?? '').replace(/,/g, '') || 0;
 const r5 = x => Math.round(x * 1e5) / 1e5;
 const inSejong = (la, lo) => la > 36.38 && la < 36.76 && lo > 127.1 && lo < 127.45;
@@ -128,7 +129,8 @@ const out = {
   generated: new Date().toISOString(), uses: USE,
   buildings: list.map(b => ({ id: b.id, n: b.name, u: b.umd, j: b.jibun, mk: b.masked ? 1 : 0, by: b.by, ll: [r5(b.ll[0]), r5(b.ll[1])], geo: b.geo, use: top(b.uses), lu: top(b.landUse), ty: top(b.types), offi: b.offi ? 1 : 0, reg: b.reg, ten: b.ten })),
   deals: deals.map(d => [d.b.id, d.t, d.d, d.a, d.m, Math.round(d.ar * 100) / 100, Math.round(d.pa * 100) / 100, d.f, d.fl, d.u, d.bt]),
-  onbid: onb
+  onbid: onb,
+  rent: rone ? { fetched: rone.fetched, tables: rone.tables } : null
 };
 fs.mkdirSync(here('../sangga/'), { recursive: true });
 const js = 'window.SDATA=' + JSON.stringify(out) + ';';

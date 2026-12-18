@@ -6,4 +6,4 @@ http.createServer((q, s) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(root, p); if (!f.startsWith(root) || p.startsWith('/build')) { s.writeHead(403); return s.end(); }
   fs.readFile(f, (e, b) => { if (e) { s.writeHead(404); return s.end('404'); } s.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); s.end(b); });
-}).listen(5173, () => console.log('http://localhost:5173'));
+}).listen(+process.env.PORT || 5173, () => console.log('http://localhost:' + (+process.env.PORT || 5173)));
