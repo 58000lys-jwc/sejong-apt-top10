@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세종시 상가거래지역 TOP10</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+:root{--g:#2f9e44;--g2:#8fd14f;--gl:#ebf7ee;--navy:#16243a;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f4f6f8;--card:#fff;--red:#e8590c;--blue:#1c7ed6;--purple:#7048e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+a{color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:2000;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header .wrap{display:flex;align-items:center;height:64px;gap:10px}
+header .title{margin-right:auto}
+@media print{header .maps-wrap{display:none!important}}
+.title{display:flex;align-items:baseline;gap:12px}
+.title h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}
+.title h1 em{font-style:normal;color:var(--g2)}
+.title small{color:#9fb0c6;font-size:12px}
+.ad{display:flex;align-items:center;gap:8px;background:#fff;color:var(--navy);border-radius:999px;padding:4px 14px 4px 5px;text-decoration:none;font-size:12px;box-shadow:0 0 0 2px rgba(143,209,79,.5)}
+.ad img{width:30px;height:30px}
+.ad b{font-weight:800;color:var(--g)}
+.ad .ph{font-weight:700;letter-spacing:.2px}
+.ad .tag{display:block;font-size:10px;color:var(--mut);line-height:1}
+.toolbar{background:#fff;border-bottom:1px solid var(--line)}
+.toolbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+.seg{display:inline-flex;background:#eef1f4;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.type button.on{background:var(--g);color:#fff}
+.lbl{font-size:12px;color:var(--mut);font-weight:600;margin-right:-6px}
+#rangeTxt{font-weight:700;color:var(--navy);padding:6px 10px;border:1px dashed #cbd5e1;border-radius:8px;background:#fafbfc}
+#fp{position:absolute;opacity:0;width:1px;height:1px}
+.note{font-size:11px;color:var(--mut)}
+main .wrap{padding-top:16px;padding-bottom:30px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.kpi .k{font-size:12px;color:var(--mut)}
+.kpi .v{font-size:22px;font-weight:800;color:var(--navy);margin-top:4px}
+.kpi .s{font-size:11px;color:var(--mut);margin-top:2px}
+.grid2{display:grid;grid-template-columns:minmax(380px,5fr) 7fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{margin:0 0 12px;font-size:17px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h2 .chip{font-size:11px;font-weight:700;background:var(--gl);color:var(--g);border-radius:999px;padding:3px 8px}
+.card h2 .r{margin-left:auto}
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rank li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:.15s}
+.rank li:hover{background:#f7f9fb}
+.rank li.sel{background:var(--gl);border-color:#b2e0bd}
+.no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#eef1f4;color:var(--navy)}
+.no.n1{background:linear-gradient(135deg,#ffd43b,#f59f00);color:#fff}.no.n2{background:linear-gradient(135deg,#ced4da,#868e96);color:#fff}.no.n3{background:linear-gradient(135deg,#ffa94d,#d9480f);color:#fff}
+.rank .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .sub{font-size:11.5px;color:var(--mut);margin-top:2px}
+.rank .pr{text-align:right;font-weight:800;color:var(--red);font-size:15px;white-space:nowrap}
+.rank .pr small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+#map{height:600px;border-radius:10px}
+.mk{background:var(--navy);color:#fff;border:2px solid #fff;border-radius:50%;width:28px!important;height:28px!important;display:grid!important;place-items:center;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.mk.n1{background:#f59f00}.mk.sel{background:var(--red);transform:scale(1.25);z-index:999!important}
+.mlabel{background:rgba(22,36,58,.88);color:#fff;border:0;border-radius:6px;font-weight:700;padding:3px 7px;box-shadow:none}
+.mlabel:before{display:none}
+section.blk{margin-top:16px}
+.dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dhead h2{margin:0;font-size:22px;font-weight:800;color:var(--navy)}
+.badge{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;background:#eef1f4;color:var(--navy)}
+.badge.g{background:var(--gl);color:var(--g)}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.it{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.it .k{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.it .v{font-size:15px;font-weight:700;margin-top:3px;color:var(--navy);word-break:keep-all}
+.it .v.na{color:#adb5bd;font-weight:600;font-size:13px}
+.it.wide{grid-column:span 2}
+.it.full{grid-column:1/-1}
+.ico{font-style:normal}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#fafbfc;position:sticky;top:0}
+td.r,th.r{text-align:right}
+.tblwrap{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.callout{font-size:12px;background:#fff8e6;border:1px solid #ffe3a3;color:#8a5a00;border-radius:8px;padding:8px 10px;margin-top:10px}
+.infra{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.inf{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;background:#fff}
+.inf:hover{border-color:#b2e0bd;background:#fbfefb}
+.inf .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:18px}
+.inf .t{font-size:12px;color:var(--mut)}
+.inf .n{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.inf .d{text-align:right;font-weight:800;color:var(--navy)}
+.inf .d small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.inf .cnt{font-size:11px;color:var(--g);font-weight:700}
+#imap,#smap{height:520px;border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legend span{font-size:11.5px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:#f1f3f5;cursor:pointer;user-select:none}
+.legend span.off{opacity:.35}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.score{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.score div{flex:1;min-width:110px;background:linear-gradient(135deg,#f8fff9,#eef8f0);border:1px solid #cfead6;border-radius:10px;padding:10px 12px}
+.score b{display:block;font-size:20px;color:var(--g)}
+.score span{font-size:11.5px;color:var(--mut)}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
+.bar .tr{background:#f1f3f5;border-radius:4px;height:14px;overflow:hidden}
+.bar .fl{height:100%;border-radius:4px}
+.bar.on{font-weight:800}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ctl input,.ctl select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+footer{background:var(--navy);color:#dbe4ef;margin-top:30px}
+footer .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;padding-top:28px;padding-bottom:28px}
+.office{display:flex;gap:18px}
+.office .ceo{width:120px;height:156px;object-fit:cover;border-radius:10px;border:3px solid rgba(255,255,255,.15);flex:none}
+.office h3{margin:0 0 4px;font-size:20px;color:#fff;display:flex;align-items:center;gap:8px}
+.office h3 img{width:34px;height:34px;background:#fff;border-radius:50%}
+.office p{margin:5px 0;font-size:14px}
+.office .tel{font-size:24px;font-weight:800;color:var(--g2);text-decoration:none}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.photos img{width:100%;height:110px;object-fit:cover;border-radius:8px;cursor:zoom-in}
+#omap{height:330px;border-radius:12px;border:3px solid rgba(255,255,255,.12)}
+.omk{background:var(--g);color:#fff;font-weight:800;border-radius:8px;padding:6px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35);font-size:13px;position:relative;width:auto!important;height:auto!important}
+.omk:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--g)}
+.links{display:flex;gap:8px;margin-top:10px}
+.links{flex-wrap:wrap}.links a{font-size:12px;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;text-decoration:none}
+.mapbtn{font-weight:700}.mapbtn.kakao{background:#fee500!important;color:#191919!important}.mapbtn.naver{background:#03c75a!important;color:#fff!important}
+.ad .maps{display:flex;gap:4px;margin-left:6px}.ad .maps a{font-size:10.5px;font-weight:800;border-radius:6px;padding:3px 6px;text-decoration:none}
+.copy{font-size:11px;color:#8193a8;text-align:center;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:3000;cursor:zoom-out}
+#lightbox img{max-width:90vw;max-height:90vh;border-radius:10px}
+.flatpickr-calendar{font-family:Pretendard,sans-serif}
+.pick{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--gl);border:1px solid #b2e0bd;border-radius:10px}
+.pick select{font:inherit;font-weight:600;padding:6px 8px;border:1px solid #cfead6;border-radius:8px;background:#fff;color:var(--navy);max-width:230px}
+.pick .lbl{color:var(--g);margin:0}
+.acts{margin-left:auto;display:flex;gap:6px}
+.btn{border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn.print{background:var(--navy);color:#fff}.btn.pdf{background:#e03131;color:#fff}.btn:disabled{opacity:.6;cursor:wait}
+.ad .addr{display:block;font-size:10.5px;color:var(--mut);line-height:1.2}
+#printInfo{display:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+#printInfo b{color:var(--navy)}
+body.pdf-mode .toolbar,body.pdf-mode .leaflet-control-zoom{display:none!important}
+body.pdf-mode #printInfo{display:block}
+body.pdf-mode header{position:static}
+body.pdf-mode{width:748px;font-size:12px}
+body.pdf-mode .wrap{padding:0 6px}
+body.pdf-mode .grid2,body.pdf-mode .grid3,body.pdf-mode footer .wrap{grid-template-columns:1fr}
+body.pdf-mode .kpis{grid-template-columns:repeat(3,1fr)}
+body.pdf-mode #map,body.pdf-mode #imap,body.pdf-mode #smap{height:420px}
+body.pdf-mode .tblwrap{max-height:none!important;overflow:visible}
+body.pdf-mode #sList tr:nth-child(n+42){display:none}
+body.pdf-mode .ad .addr{white-space:nowrap}
+body.pdf-mode .title small{display:none}
+@media print{
+  @page{size:A4;margin:8mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:12px}
+  header{position:static;box-shadow:none}
+  .toolbar,.leaflet-control-zoom,#lightbox,.links{display:none!important}
+  #printInfo{display:block}
+  .wrap{max-width:none;padding:0 4px}
+  .card,.kpi,.it,.inf{break-inside:avoid}
+  section.blk{break-before:page}
+  .tblwrap{max-height:none!important;overflow:visible}
+  .grid2{grid-template-columns:1fr 1fr}
+  #map,#imap,#smap{height:380px}
+  footer{break-inside:avoid;margin-top:12px}
+}
+.bizwrap{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.bizpane{height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f8f9fa}
+.bizpane iframe{width:100%;height:100%;border:0}
+.kk{display:grid;grid-template-columns:1fr 480px;height:100%;background:#fff}
+.kk .hero{position:relative;background:#222 center/cover no-repeat;min-height:260px}
+.kk .hero .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff}
+.kk .hero .cap b{font-size:18px;display:block}
+.kk .hero .cap span{font-size:12.5px;opacity:.9}
+.kk .hero .tag{position:absolute;left:14px;top:14px;background:#fee500;color:#191919;font-weight:800;font-size:12px;border-radius:999px;padding:5px 10px}
+.kk .crop{overflow:hidden;height:100%;border-left:1px solid var(--line)}
+.kk .crop iframe{width:480px;height:calc(100% + 345px);margin-top:-345px;border:0;display:block}
+@media (max-width:1100px){.kk{grid-template-columns:1fr;grid-template-rows:240px 1fr}.kk .crop{border-left:0;display:flex;justify-content:center}}
+.bizinfo{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bizinfo h3{margin:0;font-size:17px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.bizinfo h3 img{width:32px;height:32px}
+.bizinfo p{margin:0;font-size:13px;color:var(--ink)}
+.bizinfo .tel{font-size:20px;font-weight:800;color:var(--g);text-decoration:none}
+.bizinfo .mapbtn{display:block;text-align:center;border-radius:10px;padding:10px;text-decoration:none;font-size:14px}
+#segBiz button.on[data-m=kakao]{background:#fee500;color:#191919}
+#segBiz button.on[data-m=naver]{background:#03c75a;color:#fff}
+.nvcard{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:linear-gradient(160deg,#e9fbf1,#fff)}
+.nvcard .big{font-size:22px;font-weight:800;color:#03a94e}
+.nvcard a{background:#03c75a;color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:14px 22px;font-size:16px}
+.nvcard small{color:var(--mut);max-width:440px;line-height:1.5}
+body.pdf-mode #bizmap{display:none}
+@media print{#bizmap{display:none}}
+@media (max-width:1100px){.bizwrap{grid-template-columns:1fr}}
+@media (max-width:1100px){.grid2,.grid3,footer .wrap{grid-template-columns:1fr}.info{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}#map{height:420px}}
+@media (max-width:640px){.title small,.ad .tag{display:none}.title h1{font-size:19px}.infra{grid-template-columns:1fr}.office{flex-direction:column}}
+</style>
+<style>
+.notice{font-size:12px;background:#e7f5ff;border:1px solid #a5d8ff;color:#1864ab;border-radius:8px;padding:7px 10px;margin:0 0 12px}
+.tenants{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tenants span{font-size:12px;background:#f1f3f5;border-radius:999px;padding:4px 9px}
+.tenants b{color:var(--g)}
+.apt300 td.n{font-weight:700;white-space:normal}
+.auc a{display:inline-block;margin:4px 6px 0 0;background:var(--navy);color:#fff;text-decoration:none;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px}
+.flag{font-size:10.5px;border-radius:4px;padding:1px 5px;margin-left:3px;background:#fff3bf;color:#8a5a00}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="title"><h1>세종시 상가거래지역 <em>TOP10</em></h1><small>국토교통부 상업업무용 실거래가 · 건축물대장 기반</small></div>
+    <a class="ad" href="tel:01051585800" title="세종국제부동산에 전화하기">
+      <img src="assets/logo.png" width="30" height="30" alt="세종국제부동산 로고">
+      <span><span class="tag">상가·사무실·건물 매매·임대 상담</span><b>세종국제부동산</b> <span class="ph">010-5158-5800</span><span class="addr">📍 한누리대로 169 세종국제부동산 (나성동 세종행복타워 107호)</span></span>
+    </a>
+    <span class="ad maps-wrap" style="padding:4px 6px;gap:4px"><span class="maps" style="margin:0"><a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">카카오맵</a><a class="mapbtn naver" href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">네이버 플레이스</a></span></span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="pick">
+      <span class="lbl">🏘️ 동</span><select id="selDong"></select>
+      <span class="lbl">🏬 상가</span><select id="selBld"></select>
+    </div>
+    <span class="lbl">기간</span>
+    <div class="seg" id="segPeriod"><button data-p="day">일간</button><button data-p="week">주간</button><button data-p="month">월간</button><button data-p="year" class="on">연간</button><button data-p="range">기간 📅</button></div>
+    <span id="rangeTxt"></span><input id="fp">
+    <span class="lbl">거래유형</span>
+    <div class="seg type" id="segType"><button data-t="0" class="on">매매</button><button data-t="1">전세</button><button data-t="2">월세</button></div>
+    <span class="lbl">단위</span>
+    <div class="seg" id="segUnit"><button data-u="bld" class="on">건물별</button><button data-u="dong">동별</button></div>
+    <span class="lbl">정렬</span>
+    <div class="seg" id="segSort"><button data-s="sum" class="on">거래총액</button><button data-s="max">최고가</button><button data-s="cnt">거래량</button><button data-s="py">평당가</button></div>
+    <span class="lbl">용도</span>
+    <div class="seg" id="segUse"><button data-g="all" class="on">전체</button><button data-g="near">근린생활</button><button data-g="biz">업무</button><button data-g="etc">판매·기타</button></div>
+    <span class="note" id="dataNote"></span>
+    <div class="acts"><button class="btn print" id="btnPrint">🖨️ 인쇄</button><button class="btn pdf" id="btnPdf">📄 PDF</button></div>
+  </div>
+</div>
+
+<main><div class="wrap">
+  <div id="printInfo"></div>
+  <div class="notice" id="typeNotice" hidden>ℹ️ 상가 전세·월세 실거래는 국토교통부가 공개하지 않습니다. 전세·월세 탭은 <b>세종시 상업지역 오피스텔(상가 복합건물 포함)의 전월세 실거래</b>를 기준으로 보여줍니다.</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="card"><h2>🏆 세종시 상가 거래지역 TOP 10 <span class="chip" id="chipType">매매</span><span class="r note" id="rankNote"></span></h2><ul class="rank" id="rank"></ul></div>
+    <div class="card"><h2>🗺️ TOP 10 위치 <span class="chip" id="chipSel"></span><span class="r note">무료지도 · OpenStreetMap 데이터</span></h2><div id="map"></div></div>
+  </div>
+
+  <section class="blk card" id="detail">
+    <div class="dhead"><h2 id="dName">-</h2><span class="badge g" id="dRank"></span><span class="badge" id="dAddr"></span></div>
+    <div class="grid3">
+      <div><div class="info" id="dInfo"></div><div class="callout" id="dNote"></div></div>
+      <div>
+        <div class="info" id="dPrice" style="grid-template-columns:repeat(3,1fr)"></div>
+        <div style="height:230px;margin-top:10px"><canvas id="chart"></canvas></div>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <div><h2 style="font-size:15px;margin:0 0 8px">🏪 입점 업종 현황 <span class="note" id="tenNote"></span></h2><div class="tenants" id="tenSum"></div><div class="tblwrap" id="tenList" style="margin-top:8px"></div></div>
+      <div><h2 style="font-size:15px;margin:0 0 8px">🧾 실거래 내역 (최근 24개월)</h2><div class="tblwrap" id="dDeals"></div></div>
+    </div>
+  </section>
+
+  <section class="blk card" id="auction">
+    <h2>⚖️ 경매·공매 상가 정보 <span class="chip" id="aucChip">세종시</span></h2>
+    <div id="aucBody"></div>
+  </section>
+
+  <section class="blk card">
+    <h2>🏢 상가 반경 300m 아파트 · 생활인프라 <span class="chip">가장 가까운 시설 · 300m 안 개수</span><span class="r note">도보 80m/분 기준 직선거리</span></h2>
+    <div class="grid3">
+      <div>
+        <div class="score" id="iScore"></div>
+        <h2 style="font-size:15px;margin:4px 0 8px">🏘️ 300m 이내 아파트 <span class="note" id="aptNote"></span></h2>
+        <div class="tblwrap apt300" id="apt300" style="max-height:260px"></div>
+        <h2 style="font-size:15px;margin:14px 0 8px">🚌 생활인프라</h2>
+        <div class="infra" id="infra"></div>
+      </div>
+      <div><div id="imap"></div><div class="legend" id="iLegend"></div></div>
+    </div>
+  </section>
+
+  <section class="blk card">
+    <h2>📊 주변 상권정보 <span class="chip">소상공인시장진흥공단 상가업소 데이터</span>
+      <span class="r seg" id="segRad"><button data-r="300" class="on">300m</button><button data-r="500">500m</button><button data-r="1000">1km</button></span></h2>
+    <div class="score" id="sScore"></div>
+    <div class="grid3">
+      <div>
+        <h2 style="font-size:15px;margin:4px 0 8px">업종 대분류 <span class="note">클릭하면 필터</span></h2>
+        <div class="bars" id="sBarsL"></div>
+        <h2 style="font-size:15px;margin:16px 0 8px">업종 중분류 TOP 15</h2>
+        <div class="bars" id="sBarsM"></div>
+      </div>
+      <div><div id="smap"></div><div class="legend" id="sLegend"></div></div>
+    </div>
+    <h2 style="font-size:15px;margin:16px 0 8px">점포 목록</h2>
+    <div class="ctl"><input id="sQ" placeholder="상호·업종 검색 (예: 카페, 학원, 편의점)" style="flex:1;min-width:220px"><select id="sCat"></select><span class="note" id="sCnt"></span></div>
+    <div class="tblwrap" id="sList" style="max-height:380px"></div>
+  </section>
+
+  <section class="blk card" id="bizmap">
+    <h2>📍 카카오맵 · 네이버지도에서 보는 세종국제부동산 <span class="chip">한누리대로 169</span>
+      <span class="r seg" id="segBiz"><button data-m="kakao" class="on">카카오맵</button><button data-m="naver">네이버지도</button></span></h2>
+    <div class="bizwrap">
+      <div><div class="bizpane" id="bizKakao"></div><div class="bizpane" id="bizNaver" hidden></div></div>
+      <aside class="bizinfo">
+        <h3><img src="assets/logo.png" width="32" height="32" alt="">세종국제공인중개사사무소</h3>
+        <p>대표 <b>이영숙</b></p>
+        <a class="tel" href="tel:01051585800">☎ 010-5158-5800</a>
+        <p>📍 세종시 한누리대로 169 세종국제부동산<br>(나성동, 세종행복타워 107호)</p>
+        <p style="color:var(--mut);font-size:12px">상가 · 사무실 · 건물 · 아파트 매매 · 임대 · 분양 상담</p>
+        <a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵 장소 열기</a>
+        <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48042,127.26192" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+        <a class="mapbtn naver" href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">🟢 네이버 플레이스 열기</a>
+      </aside>
+    </div>
+  </section>
+</div></main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="office">
+        <img class="ceo" src="../assets/ceo.jpg" alt="대표 이영숙">
+        <div>
+          <h3><img src="assets/logo.png" width="34" height="34" alt="">세종국제공인중개사사무소</h3>
+          <p>대표 <b style="color:#fff">이영숙</b></p>
+          <a class="tel" href="tel:01051585800">☎ 010-5158-5800</a>
+          <p>📍 세종시 한누리대로 169 세종국제부동산 (나성동, 세종행복타워 107호)</p>
+          <p style="font-size:12.5px;color:#9fb0c6">상가 · 사무실 · 건물 · 아파트 매매 · 임대 · 분양 상담 / 세종 BRT 나성동 인근</p>
+          <div class="links">
+            <a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵에서 보기</a>
+            <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48042,127.26192" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+            <a class="mapbtn naver" href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">🟢 네이버 플레이스</a>
+          </div>
+        </div>
+      </div>
+      <div class="photos">
+        <img src="../assets/office-front.webp" alt="사무소 전경">
+        <img src="../assets/office-inside.webp" alt="사무소 내부 상담실">
+        <img src="../assets/office-building.webp" alt="세종행복타워">
+      </div>
+    </div>
+    <div><h3 style="margin:0 0 10px;color:#fff;font-size:16px">🧭 찾아오시는 길</h3>
+      <div class="links" style="margin:0 0 10px"><a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵에서 보기</a><a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48042,127.26192" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a><a class="mapbtn naver" href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">🟢 네이버 플레이스</a></div>
+      <div id="omap"></div></div>
+  </div>
+  <div class="copy">데이터: 국토교통부 상업업무용 부동산 매매·오피스텔 전월세 실거래가, 건축물대장(공공데이터포털), 소상공인시장진흥공단 상가(상권)정보, © OpenStreetMap contributors · <span id="genAt"></span> · <a href="../" style="color:#9fb0c6">세종시 아파트 TOP10 대시보드 →</a></div>
+</footer>
+<div id="lightbox"><img alt=""></div>
+
+<script src="../data.js"></script>
+<script src="data.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+<script>
+const S = window.SDATA, A = window.DATA;            // S: 상가 데이터, A: 아파트·인프라·상가업소 데이터
+const BL = S.buildings;
+const TYPE = ['매매', '전세', '월세'];
+const OFFICE = [36.48042, 127.26192];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const won = a => { a = Math.round(a); if (!a) return '0'; const e = Math.floor(a / 10000), r = a % 10000; return e ? `${e.toLocaleString()}억${r ? ' ' + r.toLocaleString() : ''}` : `${a.toLocaleString()}만`; };
+const priceTxt = (t, a, m) => t === 2 ? `${won(a)} / ${m}만` : won(a);
+const py = ar => ar / 3.3058;
+const toInt = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const toDate = n => new Date(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100);
+const fmtD = n => `${Math.floor(n / 10000)}.${String(Math.floor(n / 100) % 100).padStart(2, '0')}.${String(n % 100).padStart(2, '0')}`;
+const fmtYmd = s => s && s.length >= 8 ? `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6, 8)}` : '';
+const dist = (a, b) => { const t = Math.PI / 180, x = (b[1] - a[1]) * t * Math.cos((a[0] + b[0]) / 2 * t), y = (b[0] - a[0]) * t; return Math.sqrt(x * x + y * y) * 6371000; };
+const mtxt = m => m >= 1000 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm';
+const walk = m => Math.max(1, Math.round(m / 80)) + '분';
+const effPrice = d => d[1] === 2 ? d[3] + d[4] * 100 : d[3];
+const dongOf = b => b.u.split(' ')[0];
+const useGroup = u => /근린/.test(u) ? 'near' : /업무|오피스텔/.test(u) ? 'biz' : 'etc';
+
+const MAXD = Math.max(...S.deals.map(d => d[2])), MIND = Math.min(...S.deals.map(d => d[2]));
+const st = { dong: '', pin: false, p: 'year', from: 0, to: MAXD, t: 0, unit: 'bld', s: 'sum', g: 'all', sel: null, top: [], rad: 300, sCatL: null };
+function setPeriod(p) {
+  st.p = p; const end = toDate(MAXD);
+  const back = n => { const s = new Date(end); s.setDate(s.getDate() - n); return toInt(s); };
+  if (p === 'day') { st.from = st.to = Math.max(...S.deals.filter(d => d[1] === st.t).map(d => d[2])); }
+  if (p === 'week') { st.from = back(6); st.to = MAXD; }
+  if (p === 'month') { st.from = back(29); st.to = MAXD; }
+  if (p === 'year') { st.from = back(364); st.to = MAXD; }
+  document.querySelectorAll('#segPeriod button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  $('#rangeTxt').textContent = st.from === st.to ? fmtD(st.from) : `${fmtD(st.from)} ~ ${fmtD(st.to)}`;
+}
+
+// ---------- 랭킹 ----------
+function compute() {
+  const rows = S.deals.filter(d => d[1] === st.t && d[2] >= st.from && d[2] <= st.to && (st.g === 'all' || useGroup(S.uses[d[9]]) === st.g) && (!st.dong || dongOf(BL[d[0]]) === st.dong));
+  const g = new Map();
+  for (const d of rows) {
+    const k = st.unit === 'dong' ? dongOf(BL[d[0]]) : d[0];
+    let o = g.get(k); if (!o) { o = { key: k, cnt: 0, sum: 0, pySum: 0, pyN: 0, max: null, blds: new Map() }; g.set(k, o); }
+    const e = effPrice(d); o.cnt++; o.sum += e;
+    if (d[5] > 0) { o.pySum += e / py(d[5]); o.pyN++; }
+    if (!o.max || e > effPrice(o.max)) o.max = d;
+    o.blds.set(d[0], (o.blds.get(d[0]) || 0) + e);
+  }
+  const arr = [...g.values()].map(o => ({ ...o, avg: o.sum / o.cnt, py: o.pyN ? o.pySum / o.pyN : 0, rep: [...o.blds.entries()].sort((a, b) => b[1] - a[1])[0][0] }));
+  const key = { sum: o => o.sum, max: o => effPrice(o.max), cnt: o => o.cnt * 1e12 + o.sum, py: o => o.py }[st.s];
+  arr.sort((a, b) => key(b) - key(a));
+  return { rows, top: arr.slice(0, 10), n: arr.length };
+}
+function centroidOfDong(d) { const bs = BL.filter(b => dongOf(b) === d && b.geo !== 'none'); return bs.length ? [bs.reduce((s, b) => s + b.ll[0], 0) / bs.length, bs.reduce((s, b) => s + b.ll[1], 0) / bs.length] : OFFICE; }
+function render() {
+  const { rows, top, n } = compute();
+  st.top = top;
+  $('#typeNotice').hidden = st.t === 0;
+  $('#chipType').textContent = `${TYPE[st.t]}${st.t ? '(오피스텔)' : ''} · ${st.unit === 'dong' ? '동별' : '건물별'} · ${{ sum: '거래총액순', max: '최고가순', cnt: '거래량순', py: '평당가순' }[st.s]}`;
+  $('#rankNote').textContent = `${st.dong ? st.dong + ' ' : ''}${n}개 ${st.unit === 'dong' ? '지역' : '건물'} 중`;
+  const tot = rows.reduce((s, d) => s + effPrice(d), 0);
+  const pyRows = rows.filter(d => d[5] > 0); const pyAvg = pyRows.length ? pyRows.reduce((s, d) => s + effPrice(d) / py(d[5]), 0) / pyRows.length : 0;
+  const mx = rows.reduce((m, d) => !m || effPrice(d) > effPrice(m) ? d : m, null);
+  $('#kpis').innerHTML = [
+    ['거래 건수', rows.length.toLocaleString() + '건', `${TYPE[st.t]} · ${$('#rangeTxt').textContent}`],
+    [st.t === 0 ? '거래 총액' : '보증금 합계', won(tot), st.dong ? `세종시 ${st.dong}` : '세종특별자치시 전체'],
+    [st.t === 2 ? '평균 환산보증금' : '평균 거래가', won(rows.length ? tot / rows.length : 0), st.t === 2 ? '보증금+월세×100' : '만원 단위'],
+    ['평균 평당가', won(pyAvg), st.t === 0 ? '거래면적(전용·건물) 3.3㎡ 기준' : '전용면적 3.3㎡ 기준'],
+    ['최고 거래', mx ? priceTxt(st.t, mx[3], mx[4]) : '-', mx ? `${BL[mx[0]].n} ${mx[5]}㎡` : '']
+  ].map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join('');
+  $('#rank').innerHTML = top.length ? top.map((o, i) => {
+    const m = o.max, b = BL[o.rep];
+    const name = st.unit === 'dong' ? `세종시 ${o.key}` : b.n;
+    const sub = st.unit === 'dong' ? `${o.blds.size}개 건물 · ${o.cnt}건 · 대표 ${esc(b.n)}` : `${esc(b.u)} · ${b.use[0] || ''}${b.lu[0] ? ' · ' + b.lu[0] : ''} · ${o.cnt}건 · 최근 ${fmtD(Math.max(...[o.max[2]]))}`;
+    const main = st.s === 'cnt' ? `${o.cnt}건<small>총 ${won(o.sum)}</small>` : st.s === 'py' ? `${won(o.py)}<small>평당 · ${o.cnt}건</small>` : st.s === 'max' ? `${priceTxt(st.t, m[3], m[4])}<small>${m[5]}㎡${m[7] ? ' · ' + m[7] + '층' : ''}</small>` : `${won(o.sum)}<small>${o.cnt}건 · 평균 ${won(o.avg)}</small>`;
+    return `<li data-id="${o.rep}"><div class="no n${i + 1}">${i + 1}</div><div style="min-width:0"><div class="nm">${esc(name)}</div><div class="sub">${sub}</div></div><div class="pr">${main}</div></li>`;
+  }).join('') : `<div class="empty">${st.dong ? esc(st.dong) + '에서 ' : ''}선택한 기간에 신고된 거래가 없습니다.<br>상가 거래는 적은 편이라 '연간' 또는 기간을 넓혀 보세요.</div>`;
+  drawMarkers();
+  const keep = top.find(o => o.rep === st.sel) || (st.pin && st.sel != null);
+  select(keep ? st.sel : (top[0] ? top[0].rep : (st.sel ?? BL[0].id)), !keep);
+}
+$('#rank').addEventListener('click', e => { const li = e.target.closest('li'); if (li) select(+li.dataset.id, true); });
+
+// ---------- 지도 ----------
+const OSM_T = ['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', '© OpenStreetMap contributors', { maxZoom: 19 }];
+const HOT_T = ['https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', '© OpenStreetMap contributors, Tiles: HOT / OSM France', { maxZoom: 19 }];
+const DE_T = ['https://tile.openstreetmap.de/{z}/{x}/{y}.png', '© OpenStreetMap contributors, Tiles: OSM Deutschland', { maxZoom: 18 }];
+const TILES = location.protocol.startsWith('http') ? [OSM_T, HOT_T, DE_T] : [HOT_T, DE_T];
+let tileIdx = 0; const tileLayers = [];
+function tile() {
+  const [url, attribution, o] = TILES[tileIdx];
+  const t = L.tileLayer(url, { attribution, ...o }); let err = 0;
+  t.on('tileerror', () => { if (++err === 4 && tileIdx < TILES.length - 1) { tileIdx++; tileLayers.forEach(l => { const [u, a] = TILES[tileIdx]; l.options.attribution = a; l.setUrl(u); }); } });
+  tileLayers.push(t); return t;
+}
+const map = L.map('map', { scrollWheelZoom: false }).setView([36.49, 127.27], 13); tile().addTo(map);
+let mLayer = L.layerGroup().addTo(map), selCircle = null, selStar = null;
+function drawMarkers() {
+  mLayer.clearLayers();
+  st.top.forEach((o, i) => {
+    const b = BL[o.rep]; const ll = st.unit === 'dong' ? centroidOfDong(o.key) : b.ll;
+    const label = st.unit === 'dong' ? `세종시 ${o.key}` : b.n;
+    const m = L.marker(ll, { icon: L.divIcon({ className: `mk n${i + 1}`, html: i + 1, iconSize: [28, 28] }), zIndexOffset: 100 - i });
+    m.bindTooltip(`${i + 1}. ${esc(label)}`, { className: 'mlabel', direction: 'top', offset: [0, -14] });
+    m.bindPopup(`<b>${esc(label)}</b><br>${TYPE[st.t]} ${o.cnt}건 · 총 ${won(o.sum)}<br>최고 ${priceTxt(st.t, o.max[3], o.max[4])}${b.mk || b.geo === 'dong' ? '<br><small>※ 위치는 동 중심 기준(대략)</small>' : ''}`);
+    m.on('click', () => select(o.rep, false));
+    m.cid = o.rep; mLayer.addLayer(m);
+  });
+}
+function select(id, fly) {
+  if (id == null) return;
+  st.sel = id; const b = BL[id];
+  document.querySelectorAll('#rank li').forEach(li => li.classList.toggle('sel', +li.dataset.id === id));
+  mLayer.eachLayer(m => { const el = m.getElement(); if (el) el.classList.toggle('sel', m.cid === id); });
+  if ($('#selBld').value !== String(id)) $('#selBld').value = st.pin ? String(id) : '';
+  if (selCircle) map.removeLayer(selCircle);
+  if (selStar) { map.removeLayer(selStar); selStar = null; }
+  if (st.unit !== 'bld' || !st.top.some(o => o.rep === id)) selStar = L.marker(b.ll, { icon: L.divIcon({ className: 'mk sel', html: '★', iconSize: [28, 28] }), zIndexOffset: 1000 }).bindTooltip(b.n, { permanent: true, className: 'mlabel', direction: 'top', offset: [0, -14] }).addTo(map);
+  selCircle = L.circle(b.ll, { radius: 300, color: '#e8590c', weight: 1.5, fillOpacity: .06, dashArray: '4 4' }).addTo(map);
+  map.invalidateSize(); if (fly) map.flyTo(b.ll, 16, { duration: .6 }); else map.panTo(b.ll);
+  $('#chipSel').textContent = b.n;
+  renderDetail(b); renderNear(b); renderStores(b); updatePrintInfo();
+}
+
+// ---------- 상가 상세 ----------
+let chart;
+function renderDetail(b) {
+  const idx = st.top.findIndex(o => o.rep === b.id);
+  $('#dName').textContent = b.n;
+  $('#dRank').textContent = idx >= 0 ? `${TYPE[st.t]} TOP ${idx + 1}` : '상가 정보';
+  const r = b.reg || {};
+  $('#dAddr').textContent = r.addr ? `${r.addr} · ${r.plat.replace('세종특별자치시 ', '')}` : `세종특별자치시 ${b.u} ${b.mk ? b.j + '번지(일부 비공개)' : b.j}`;
+  const all = S.deals.filter(d => d[0] === b.id);
+  const yr = new Date().getFullYear();
+  const age = r.apr ? yr - +r.apr.slice(0, 4) : (b.by ? yr - b.by : null);
+  const na = '<span class="v na">정보 없음</span>';
+  const v = (x, suf = '') => (x || x === 0) && x !== '' ? `<div class="v">${typeof x === 'number' ? x.toLocaleString() : esc(x)}${suf}</div>` : na;
+  const m2 = x => x ? `${Math.round(x).toLocaleString()}㎡ (${Math.round(x / 3.3058).toLocaleString()}평)` : '';
+  const items = [
+    ['🏗️', '준공(사용승인)', r.apr ? v(`${fmtYmd(r.apr)} (${age}년차)`) : (b.by ? v(`${b.by}년 (${age}년차)`) : na)],
+    ['🏷️', '주용도', v(r.purp || b.use.join(', '))],
+    ['🗺️', '용도지역', v(b.lu.join(', '))],
+    ['📐', '연면적', v(m2(r.totArea))],
+    ['🟩', '대지면적', v(m2(r.platArea))],
+    ['🏠', '건축면적', v(m2(r.archArea))],
+    ['📊', '건폐율 / 용적률', r.bcRat ? v(`${r.bcRat.toFixed(1)}% / ${r.vlRat.toFixed(1)}%`) : na],
+    ['🏢', '층수', r.grnd ? v(`지상 ${r.grnd}층 / 지하 ${r.ugrnd}층${r.dongs > 1 ? ` · ${r.dongs}개동` : ''}`) : na],
+    ['🚗', '주차대수', r.park ? v(`${r.park.toLocaleString()}대 (옥내 ${r.parkIn.toLocaleString()}대)${r.totArea ? ' · 연면적 100㎡당 ' + (r.park / r.totArea * 100).toFixed(2) + '대' : ''}`) : (b.reg ? v('0대 (대장 기재 없음)') : na)],
+    ['🛗', '승강기', r.elev ? v(`${r.elev}대`) : (b.reg ? v('없음') : na)],
+    ['🧱', '구조 / 높이', r.strct ? v(`${r.strct}${r.heit ? ' · ' + r.heit + 'm' : ''}`) : na],
+    ['🧾', '호수 / 세대', (r.ho || r.hh) ? v(`${r.ho ? r.ho + '호' : ''}${r.hh ? ' · ' + r.hh + '세대' : ''}`) : na],
+    ['🛡️', '내진설계', v(r.seismic)],
+    ['🏛️', '허가기관 / 허가일', r.kik ? v(`${r.kik} · ${fmtYmd(r.pms)}`) : na],
+    ['💰', '관리비', '<span class="v na">공개 데이터 없음 · 관리단 문의</span>'],
+  ];
+  let html = items.map(([i, k, vv]) => `<div class="it"><div class="k"><i class="ico">${i}</i>${k}</div>${vv}</div>`).join('');
+  if (r.etc) html += `<div class="it full"><div class="k"><i class="ico">🧩</i>기타 용도</div><div class="v" style="font-size:13px;font-weight:600">${esc(r.etc)}</div></div>`;
+  const ten = b.ten || [];
+  html += `<div class="it full"><div class="k"><i class="ico">🏪</i>커뮤니티·입점 현황</div><div class="v" style="font-size:13px">${ten.length ? `영업 중 점포 ${ten.length}곳 · ${[...new Set(ten.map(t => t[1]))].slice(0, 6).join(' · ')}` : '등록된 점포 정보 없음'}</div></div>`;
+  $('#dInfo').innerHTML = html;
+  $('#dNote').innerHTML = b.reg ? '면적·준공·주차·승강기 등은 국토교통부 <b>건축물대장(표제부)</b> 기준입니다. 상가 관리비는 공공데이터로 공개되지 않아 관리단에 확인이 필요합니다.'
+    : b.mk ? '일반건물 거래는 지번 일부(*)가 비공개라 건축물대장 조회와 정확한 위치 표시가 어렵습니다. 지도 위치는 동 중심 기준입니다.'
+    : '이 건물은 건축물대장 조회 결과가 없습니다(읍·면 지역 등). 거래 정보 중심으로 표시합니다.';
+  // 시세 요약
+  const sales = all.filter(d => d[1] === 0).sort((a, c) => c[2] - a[2]), jeon = all.filter(d => d[1] === 1).sort((a, c) => c[2] - a[2]), wol = all.filter(d => d[1] === 2).sort((a, c) => c[2] - a[2]);
+  const pyS = sales.filter(d => d[5] > 0); const pyv = pyS.length ? pyS.reduce((s, d) => s + d[3] / py(d[5]), 0) / pyS.length : 0;
+  const yld = (() => { const w = wol.slice(0, 20); if (!w.length || !pyv) return 0; const rentPy = w.reduce((s, d) => s + d[4] * 12 / py(d[5]), 0) / w.length; return rentPy / pyv * 100; })();
+  const box = (k, vv, s = '') => `<div class="it"><div class="k">${k}</div><div class="v">${vv}</div>${s ? `<div class="k" style="margin-top:2px">${s}</div>` : ''}</div>`;
+  const ls = sales[0], lj = jeon[0], lw = wol[0];
+  $('#dPrice').innerHTML = [
+    box('최근 매매', ls ? won(ls[3]) : '-', ls ? `${ls[5]}㎡${ls[7] ? ' ' + ls[7] + '층' : ''} · ${fmtD(ls[2])}` : '최근 24개월 없음'),
+    box('최근 전세(오피스텔)', lj ? won(lj[3]) : '-', lj ? `${lj[5]}㎡ ${lj[7]}층 · ${fmtD(lj[2])}` : '해당 건물 없음'),
+    box('최근 월세(오피스텔)', lw ? `${won(lw[3])}/${lw[4]}만` : '-', lw ? `${lw[5]}㎡ ${lw[7]}층 · ${fmtD(lw[2])}` : '해당 건물 없음'),
+    box('평균 평당 매매가', pyv ? won(pyv) : '-', '거래면적 기준'),
+    box('추정 임대수익률', yld ? yld.toFixed(1) + '%' : '-', yld ? '오피스텔 월세÷매매 평당가(참고)' : '월세 자료 부족'),
+    box('24개월 거래량', `${sales.length} / ${jeon.length} / ${wol.length}`, '매매 / 전세 / 월세'),
+  ].join('');
+  const ds = [0, 1, 2].map(t => ({ label: TYPE[t] + (t === 2 ? '(보증금)' : ''), data: all.filter(d => d[1] === t).map(d => ({ x: toDate(d[2]).getTime(), y: d[3] / 10000, d })), backgroundColor: ['#e8590c', '#1c7ed6', '#7048e8'][t] + 'aa', pointRadius: 4 }));
+  if (chart) chart.destroy();
+  chart = new Chart($('#chart'), { type: 'scatter', data: { datasets: ds }, options: { maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } }, tooltip: { callbacks: { label: x => { const d = x.raw.d; return `${TYPE[d[1]]} ${priceTxt(d[1], d[3], d[4])} · ${d[5]}㎡ ${d[7] ? d[7] + '층' : ''} · ${fmtD(d[2])}`; } } } }, scales: { x: { type: 'linear', ticks: { callback: v => { const t = new Date(v); return `${String(t.getFullYear()).slice(2)}.${t.getMonth() + 1}`; }, maxTicksLimit: 8 } }, y: { title: { display: true, text: '억원' } } } } });
+  const recent = all.slice().sort((a, c) => c[2] - a[2]).slice(0, 60);
+  $('#dDeals').innerHTML = recent.length ? `<table><tr><th>계약일</th><th>유형</th><th class="r">가격</th><th class="r">면적</th><th class="r">평당</th><th class="r">층</th><th>용도·비고</th></tr>${recent.map(d => `<tr><td>${fmtD(d[2])}</td><td><span class="badge" style="background:${['#fff0e6', '#e7f5ff', '#f3f0ff'][d[1]]}">${TYPE[d[1]]}</span></td><td class="r"><b>${priceTxt(d[1], d[3], d[4])}</b></td><td class="r">${d[5]}㎡</td><td class="r">${d[5] ? won(effPrice(d) / py(d[5])) : '-'}</td><td class="r">${d[7] || '-'}</td><td class="note">${esc(S.uses[d[9]])}${d[8] & 1 ? '<span class="flag">지분</span>' : ''}${d[8] & 2 ? '<span class="flag">직거래</span>' : ''}${d[8] & 4 ? '<span class="flag">갱신</span>' : ''}${d[10] ? '<span class="flag">일반건물</span>' : ''}</td></tr>`).join('')}</table>` : '<div class="empty">거래 내역이 없습니다.</div>';
+  // 입점 업종
+  const cl = {}; ten.forEach(t => cl[t[1]] = (cl[t[1]] || 0) + 1);
+  $('#tenNote').textContent = ten.length ? `${ten.length}개 점포` : '';
+  $('#tenSum').innerHTML = Object.entries(cl).sort((a, c) => c[1] - a[1]).map(([k, n]) => `<span>${esc(k)} <b>${n}</b></span>`).join('') || '<span>해당 지번에 등록된 점포가 없습니다</span>';
+  $('#tenList').innerHTML = ten.length ? `<table><tr><th>상호</th><th>대분류</th><th>세부 업종</th><th class="r">층</th></tr>${ten.slice().sort((a, c) => (parseInt(a[4]) || 99) - (parseInt(c[4]) || 99)).map(t => `<tr><td><b>${esc(t[0])}</b></td><td>${esc(t[1])}</td><td class="note">${esc(t[3])}</td><td class="r">${esc(t[4])}</td></tr>`).join('')}</table>` : '';
+}
+
+// ---------- 경매·공매 ----------
+function renderAuction() {
+  const o = S.onbid || [];
+  const links = `<div class="auc"><a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener">⚖️ 대법원 법원경매정보 (대전지법 경매 · 세종시 물건)</a><a href="https://www.onbid.co.kr/" target="_blank" rel="noopener">🏦 온비드 공매 (캠코)</a></div>`;
+  const share = S.deals.filter(d => d[1] === 0 && d[8] & 1);
+  const shareHtml = share.length ? `<h2 style="font-size:15px;margin:14px 0 8px">🔎 지분 거래 상가 (최근 24개월 · 경매·공유지분 관련 참고)</h2><div class="tblwrap" style="max-height:240px"><table><tr><th>계약일</th><th>건물</th><th>동</th><th class="r">거래가</th><th class="r">면적</th><th>용도</th></tr>${share.sort((a, b) => b[2] - a[2]).map(d => `<tr><td>${fmtD(d[2])}</td><td><a href="#" data-b="${d[0]}">${esc(BL[d[0]].n)}</a></td><td>${esc(BL[d[0]].u)}</td><td class="r"><b>${won(d[3])}</b></td><td class="r">${d[5]}㎡</td><td class="note">${esc(S.uses[d[9]])}</td></tr>`).join('')}</table></div>` : '';
+  if (o.length) {
+    $('#aucChip').textContent = `온비드 공매 ${o.length}건`;
+    $('#aucBody').innerHTML = `<div class="tblwrap"><table><tr><th>물건명</th><th>주소</th><th>용도</th><th class="r">감정가</th><th class="r">최저입찰가</th><th class="r">최저가율</th><th>입찰기간</th><th class="r">유찰</th><th>상태</th></tr>${o.map(x => `<tr><td><b>${esc(x.nm)}</b></td><td class="note">${esc(x.addr)}</td><td>${esc(x.use)}</td><td class="r">${x.apsl ? won(x.apsl / 10000) : '-'}</td><td class="r"><b>${x.min ? won(x.min / 10000) : '-'}</b></td><td class="r">${x.apsl && x.min ? Math.round(x.min / x.apsl * 100) + '%' : '-'}</td><td class="note">${esc(x.start)} ~ ${esc(x.end)}</td><td class="r">${x.fail || 0}</td><td>${esc(x.stat)}</td></tr>`).join('')}</table></div>${links}${shareHtml}`;
+  } else {
+    $('#aucBody').innerHTML = `<div class="callout" style="margin:0 0 10px">법원 경매는 공개 API가 없어 대법원 법원경매정보에서 확인해야 합니다. 캠코 <b>온비드 공매</b> 상가는 공공데이터포털에서 「한국자산관리공사_온비드 부동산 물건목록 조회서비스」를 활용신청한 뒤 <code>build/fetch_onbid.mjs</code>를 실행하면 이 자리에 자동으로 표시됩니다.</div>${links}${shareHtml}`;
+  }
+  $('#aucBody').querySelectorAll('a[data-b]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); st.pin = true; select(+a.dataset.b, true); $('#detail').scrollIntoView({ behavior: 'smooth' }); }));
+}
+
+// ---------- 300m 아파트 · 생활인프라 ----------
+const ICAT = {
+  brt: ['BRT 정류장', '🚍', '#e03131'], bus: ['지선버스 정류장', '🚌', '#1c7ed6'], mart: ['마트·슈퍼', '🛒', '#2f9e44'],
+  sch_e: ['초등학교', '🎒', '#f08c00'], sch_m: ['중학교', '📘', '#d9480f'], sch_h: ['고등학교', '🎓', '#9c36b5'], kinder: ['유치원·어린이집', '🧸', '#f783ac'],
+  hospital: ['병원', '🏥', '#c92a2a'], clinic: ['의원', '🩺', '#fa5252'], pharmacy: ['약국', '💊', '#20c997'], library: ['도서관', '📚', '#5c7cfa'],
+  park: ['공원', '🌳', '#37b24d'], gov: ['행정·공공기관', '🏛️', '#495057'], bank: ['은행', '🏦', '#1098ad'], post: ['우체국', '📮', '#e8590c'],
+  police: ['경찰', '🚓', '#364fc7'], fire: ['소방', '🚒', '#f03e3e'], sports: ['체육시설', '🏊', '#0ca678'], univ: ['대학교', '🏫', '#6741d9'],
+  rail: ['철도역', '🚆', '#343a40'], culture: ['영화관·문화', '🎬', '#ae3ec9'], apt: ['아파트', '🏘️', '#16243a']
+};
+const imap = L.map('imap', { scrollWheelZoom: false }).setView(OFFICE, 16); tile().addTo(imap);
+const iLayer = L.layerGroup().addTo(imap); const iOff = new Set(['bank', 'gov', 'police', 'fire', 'post', 'culture', 'univ', 'rail']);
+let iCache = null;
+const aptLastSale = (() => { const m = {}; A.deals.forEach(d => { if (d[1] === 0 && (!m[d[0]] || d[2] > m[d[0]][2])) m[d[0]] = d; }); return m; })();
+function renderNear(b) {
+  const near = {}, within = {};
+  for (const p of A.pois) { const d = dist(b.ll, [p[2], p[3]]), k = p[0]; if (!near[k] || d < near[k].d) near[k] = { p, d }; if (d <= 300) within[k] = (within[k] || 0) + 1; }
+  const apts = A.complexes.map(c => ({ c, d: dist(b.ll, c.ll) })).sort((x, y) => x.d - y.d);
+  const a300 = apts.filter(x => x.d <= 300);
+  iCache = { b, near, within, apts: apts.filter(x => x.d <= 600) };
+  $('#aptNote').textContent = a300.length ? `${a300.length}개 단지` : `300m 안 없음 · 가장 가까운 단지 ${mtxt(apts[0].d)}`;
+  const showA = a300.length ? a300 : apts.slice(0, 5);
+  $('#apt300').innerHTML = `<table><tr><th>단지</th><th>동</th><th class="r">준공</th><th class="r">최근 매매</th><th class="r">거리</th></tr>${showA.map(({ c, d }) => { const s = aptLastSale[c.id]; return `<tr><td class="n">${esc(c.n)}</td><td>${esc(c.u)}</td><td class="r">${c.by || '-'}</td><td class="r">${s ? won(s[3]) + ` <span class="note">${s[5]}㎡</span>` : '-'}</td><td class="r"><b>${mtxt(d)}</b> <span class="note">${walk(d)}</span></td></tr>`; }).join('')}</table>`;
+  const order = ['brt', 'bus', 'mart', 'sch_e', 'sch_m', 'sch_h', 'kinder', 'hospital', 'clinic', 'pharmacy', 'library', 'park', 'gov', 'bank', 'post', 'sports', 'police', 'fire', 'univ', 'rail', 'culture'];
+  $('#infra').innerHTML = order.filter(k => near[k]).map(k => { const [nm, ic, col] = ICAT[k], o = near[k]; return `<div class="inf" data-k="${k}"><div class="ic" style="background:${col}1a">${ic}</div><div style="min-width:0"><div class="t">${nm} <span class="cnt">· 300m내 ${within[k] || 0}곳</span></div><div class="n">${esc(o.p[1] || '(이름없음)')}</div></div><div class="d">${mtxt(o.d)}<small>도보 ${walk(o.d)}</small></div></div>`; }).join('');
+  const sc = (k, good, bad) => near[k] ? Math.max(0, Math.min(100, 100 - (near[k].d - good) / (bad - good) * 100)) : 0;
+  const storesN = A.stores.rows.filter(r => dist(b.ll, [r[4], r[5]]) <= 300).length;
+  const trans = Math.round(sc('brt', 150, 1200) * .65 + sc('bus', 80, 500) * .35);
+  const hinter = Math.min(100, Math.round(a300.length * 22 + (apts[0] ? sc2(apts[0].d) : 0) * .3));
+  function sc2(d) { return Math.max(0, Math.min(100, 100 - (d - 100) / 700 * 100)); }
+  const dens = Math.min(100, Math.round(storesN / 4));
+  $('#iScore').innerHTML = [['🚍 교통 접근성', trans], ['🏘️ 배후 주거', hinter], ['🏪 상권 밀집도', dens], ['⭐ 상가 입지 종합', Math.round(trans * .35 + hinter * .35 + dens * .3)]].map(([k, v]) => `<div><b>${v}<small style="font-size:12px">/100</small></b><span>${k}</span></div>`).join('');
+  drawInfraMap();
+}
+function drawInfraMap(focus) {
+  const { b, near, apts } = iCache; iLayer.clearLayers();
+  L.circle(b.ll, { radius: 300, color: '#2f9e44', weight: 1.5, fillOpacity: .05, dashArray: '5 5' }).addTo(iLayer);
+  L.marker(b.ll, { icon: L.divIcon({ className: 'mk sel', html: '★', iconSize: [28, 28] }), zIndexOffset: 1000 }).bindTooltip(b.n, { permanent: true, className: 'mlabel', direction: 'top', offset: [0, -14] }).addTo(iLayer);
+  if (!iOff.has('apt')) apts.forEach(({ c, d }) => L.circleMarker(c.ll, { radius: d <= 300 ? 9 : 6, color: '#fff', weight: 2, fillColor: '#16243a', fillOpacity: .9 }).bindTooltip(`🏘️ ${esc(c.n)} · ${mtxt(d)}`, { permanent: d <= 300, direction: 'right', className: d <= 300 ? 'mlabel' : '' }).addTo(iLayer));
+  for (const p of A.pois) {
+    const k = p[0]; if (iOff.has(k) || !ICAT[k]) continue;
+    const d = dist(b.ll, [p[2], p[3]]); if (d > 700) continue;
+    const isN = near[k] && near[k].p === p;
+    L.circleMarker([p[2], p[3]], { radius: isN ? 8 : 5, color: '#fff', weight: 1.5, fillColor: ICAT[k][2], fillOpacity: .95 }).bindTooltip(`${ICAT[k][1]} ${esc(p[1] || ICAT[k][0])} · ${mtxt(d)}`, { permanent: isN && ['brt', 'bus', 'mart'].includes(k), direction: 'right', className: isN ? 'mlabel' : '' }).addTo(iLayer);
+  }
+  imap.invalidateSize(); if (focus) imap.setView([focus[2], focus[3]], 17); else imap.setView(b.ll, 16);
+  $('#iLegend').innerHTML = Object.entries(ICAT).map(([k, [nm, , col]]) => `<span data-k="${k}" class="${iOff.has(k) ? 'off' : ''}"><i style="background:${col}"></i>${nm}</span>`).join('');
+}
+$('#iLegend').addEventListener('click', e => { const s = e.target.closest('span'); if (!s) return; const k = s.dataset.k; iOff.has(k) ? iOff.delete(k) : iOff.add(k); drawInfraMap(); });
+$('#infra').addEventListener('click', e => { const s = e.target.closest('.inf'); if (!s) return; const k = s.dataset.k; iOff.delete(k); drawInfraMap(iCache.near[k].p); });
+
+// ---------- 상권 ----------
+const SD = A.stores; const LCOL = ['#e8590c', '#1c7ed6', '#2f9e44', '#7048e8', '#f08c00', '#c2255c', '#0ca678', '#5c7cfa', '#868e96', '#ae3ec9', '#15aabf', '#a61e4d'];
+const smap = L.map('smap', { scrollWheelZoom: false }).setView(OFFICE, 16); tile().addTo(smap);
+const sLayer = L.layerGroup().addTo(smap); let sRows = [];
+function renderStores(b) {
+  b = b || BL[st.sel];
+  sRows = SD.rows.map(r => ({ r, d: dist(b.ll, [r[4], r[5]]) })).filter(o => o.d <= st.rad).sort((x, y) => x.d - y.d);
+  const cntL = {}, cntM = {};
+  sRows.forEach(({ r }) => { cntL[r[1]] = (cntL[r[1]] || 0) + 1; cntM[r[2]] = (cntM[r[2]] || 0) + 1; });
+  const byS = re => sRows.filter(({ r }) => re.test(SD.S[r[3]]) || re.test(SD.M[r[2]])).length;
+  const L1 = n => sRows.filter(({ r }) => SD.L[r[1]] === n).length;
+  const food = L1('음식'), vac = sRows.length;
+  $('#sScore').innerHTML = [['총 점포수', vac], ['음식점', food], ['카페', byS(/카페|커피/)], ['편의점', byS(/편의점/)], ['학원·교육', L1('교육')], ['병의원·약국', L1('보건의료') + byS(/약국/)], ['부동산', L1('부동산')], ['음식점 비중', vac ? Math.round(food / vac * 100) + '%' : '-']].map(([k, v]) => `<div><b>${typeof v === 'number' ? v.toLocaleString() : v}</b><span>${k} (반경 ${mtxt(st.rad)})</span></div>`).join('');
+  const maxL = Math.max(1, ...Object.values(cntL));
+  $('#sBarsL').innerHTML = Object.entries(cntL).sort((x, y) => y[1] - x[1]).map(([i, n]) => `<div class="bar ${st.sCatL == i ? 'on' : ''}" data-l="${i}"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${LCOL[i % LCOL.length]}"></i> ${SD.L[i]}</span><div class="tr"><div class="fl" style="width:${n / maxL * 100}%;background:${LCOL[i % LCOL.length]}"></div></div><b style="text-align:right">${n}</b></div>`).join('') || '<div class="note">반경 내 점포가 없습니다.</div>';
+  const topM = Object.entries(cntM).sort((x, y) => y[1] - x[1]).slice(0, 15); const maxM = Math.max(1, ...topM.map(x => x[1]));
+  $('#sBarsM').innerHTML = topM.map(([i, n]) => `<div class="bar"><span>${SD.M[i]}</span><div class="tr"><div class="fl" style="width:${n / maxM * 100}%;background:#adb5bd"></div></div><b style="text-align:right">${n}</b></div>`).join('');
+  $('#sCat').innerHTML = '<option value="">전체 업종</option>' + Object.entries(cntL).sort((x, y) => y[1] - x[1]).map(([i, n]) => `<option value="${i}" ${st.sCatL == i ? 'selected' : ''}>${SD.L[i]} (${n})</option>`).join('');
+  $('#sLegend').innerHTML = Object.keys(cntL).map(i => `<span data-l="${i}" class="${st.sCatL != null && st.sCatL != i ? 'off' : ''}"><i style="background:${LCOL[i % LCOL.length]}"></i>${SD.L[i]}</span>`).join('');
+  drawStoreMap(b); renderStoreList();
+}
+function filtered() { const q = $('#sQ').value.trim(); return sRows.filter(({ r }) => (st.sCatL == null || r[1] == st.sCatL) && (!q || (r[0] + SD.M[r[2]] + SD.S[r[3]]).includes(q))); }
+function drawStoreMap(b) {
+  sLayer.clearLayers();
+  L.circle(b.ll, { radius: st.rad, color: '#e8590c', weight: 1.5, fillOpacity: .04 }).addTo(sLayer);
+  L.marker(b.ll, { icon: L.divIcon({ className: 'mk sel', html: '★', iconSize: [28, 28] }), zIndexOffset: 1000 }).bindTooltip(b.n, { className: 'mlabel', direction: 'top', offset: [0, -14] }).addTo(sLayer);
+  const stack = {};
+  filtered().forEach(({ r, d }) => { const k = r[4] + ',' + r[5]; const n = stack[k] = (stack[k] || 0) + 1; const ang = n * 2.4, rr = n > 1 ? 0.000018 * Math.sqrt(n) : 0; L.circleMarker([r[4] + Math.sin(ang) * rr, r[5] + Math.cos(ang) * rr * 1.24], { radius: 4, weight: .5, color: '#fff', fillColor: LCOL[r[1] % LCOL.length], fillOpacity: .85 }).bindTooltip(`${esc(r[0])}<br>${SD.M[r[2]]} · ${SD.S[r[3]]}${r[6] ? ' · ' + r[6] + '층' : ''} · ${mtxt(d)}`).addTo(sLayer); });
+  smap.invalidateSize(); smap.setView(b.ll, st.rad > 600 ? 15 : (st.rad > 350 ? 16 : 17));
+}
+function renderStoreList() {
+  const f = filtered();
+  $('#sCnt').textContent = `${f.length.toLocaleString()}개 점포 (거리순${f.length > 300 ? ', 상위 300개 표시' : ''})`;
+  $('#sList').innerHTML = `<table><tr><th>#</th><th>상호</th><th>대분류</th><th>중분류</th><th>소분류</th><th class="r">층</th><th class="r">거리</th></tr>${f.slice(0, 300).map(({ r, d }, i) => `<tr><td class="note">${i + 1}</td><td><b>${esc(r[0])}</b></td><td><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${LCOL[r[1] % LCOL.length]}"></i> ${SD.L[r[1]]}</td><td>${SD.M[r[2]]}</td><td class="note">${SD.S[r[3]]}</td><td class="r">${esc(r[6])}</td><td class="r">${mtxt(d)}</td></tr>`).join('')}</table>`;
+}
+const setCat = v => { st.sCatL = v === '' || v == null || st.sCatL == v ? null : +v; renderStores(); };
+$('#sBarsL').addEventListener('click', e => { const b = e.target.closest('.bar'); if (b) setCat(b.dataset.l); });
+$('#sLegend').addEventListener('click', e => { const b = e.target.closest('span'); if (b) setCat(b.dataset.l); });
+$('#sCat').addEventListener('change', e => { st.sCatL = e.target.value === '' ? null : +e.target.value; renderStores(); });
+$('#sQ').addEventListener('input', () => { renderStoreList(); drawStoreMap(BL[st.sel]); });
+$('#segRad').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.rad = +b.dataset.r; document.querySelectorAll('#segRad button').forEach(x => x.classList.toggle('on', x === b)); renderStores(); });
+
+// ---------- 컨트롤 ----------
+const fp = flatpickr('#fp', {
+  locale: 'ko', mode: 'range', dateFormat: 'Y-m-d', minDate: toDate(MIND), maxDate: toDate(MAXD), positionElement: $('#rangeTxt'),
+  onClose: sel => { if (sel.length) { st.p = 'range'; st.from = toInt(sel[0]); st.to = toInt(sel[1] || sel[0]); document.querySelectorAll('#segPeriod button').forEach(b => b.classList.toggle('on', b.dataset.p === 'range')); $('#rangeTxt').textContent = st.from === st.to ? fmtD(st.from) : `${fmtD(st.from)} ~ ${fmtD(st.to)}`; render(); } }
+});
+$('#segPeriod').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'range') { fp.setDate([toDate(st.from), toDate(st.to)]); fp.open(); return; } setPeriod(b.dataset.p); render(); });
+$('#rangeTxt').addEventListener('click', () => { fp.setDate([toDate(st.from), toDate(st.to)]); fp.open(); }); $('#rangeTxt').style.cursor = 'pointer';
+const segBind = (id, key, attr, cast = x => x, after) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = cast(b.dataset[attr]); document.querySelectorAll(id + ' button').forEach(x => x.classList.toggle('on', x === b)); if (after) after(); render(); });
+segBind('#segType', 't', 't', Number, () => { if (st.p === 'day') setPeriod('day'); });
+segBind('#segUnit', 'unit', 'u'); segBind('#segSort', 's', 's'); segBind('#segUse', 'g', 'g');
+
+// ---------- 동 · 상가 선택 ----------
+function initPickers() {
+  const cnt = {}; BL.forEach(b => { const d = dongOf(b); cnt[d] = (cnt[d] || 0) + 1; });
+  const isTown = d => /(읍|면)$/.test(d);
+  const ds = Object.keys(cnt).sort((a, b) => isTown(a) - isTown(b) || a.localeCompare(b, 'ko'));
+  $('#selDong').innerHTML = '<option value="">세종시 전체</option><optgroup label="행복도시(동)">' + ds.filter(d => !isTown(d)).map(d => `<option value="${d}">${d} (${cnt[d]})</option>`).join('') + '</optgroup><optgroup label="읍·면">' + ds.filter(isTown).map(d => `<option value="${d}">${d} (${cnt[d]})</option>`).join('') + '</optgroup>';
+  fillBlds();
+}
+function fillBlds() {
+  const list = BL.filter(b => !st.dong || dongOf(b) === st.dong).sort((a, b) => a.n.localeCompare(b.n, 'ko'));
+  $('#selBld').innerHTML = `<option value="">${st.dong ? st.dong + ' 상가 선택' : '상가 선택 (전체)'} · ${list.length}개</option>` + list.map(b => `<option value="${b.id}">${esc(b.n)}${st.dong ? '' : ' · ' + esc(b.u)}</option>`).join('');
+}
+$('#selDong').addEventListener('change', e => { st.dong = e.target.value; st.pin = false; fillBlds(); render(); if (st.dong && !st.top.length) map.flyTo(centroidOfDong(st.dong), 15); });
+$('#selBld').addEventListener('change', e => { if (e.target.value === '') { st.pin = false; render(); return; } st.pin = true; select(+e.target.value, true); $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+function updatePrintInfo() {
+  const b = st.sel != null ? BL[st.sel] : null;
+  $('#printInfo').innerHTML = `<b>세종시 상가거래지역 TOP10 리포트</b> · 지역: <b>${esc(st.dong || '세종시 전체')}</b> · 기간: <b>${$('#rangeTxt').textContent}</b> · 유형: <b>${TYPE[st.t]}</b> · 단위: ${st.unit === 'dong' ? '동별' : '건물별'}${b ? ` · 선택 상가: <b>${esc(b.n)}</b>` : ''} · 출력일 ${fmtD(toInt(new Date()))}<br>문의: 세종국제공인중개사사무소 대표 이영숙 ☎ 010-5158-5800 · 세종시 한누리대로 169 세종국제부동산 (나성동, 세종행복타워 107호)`;
+}
+
+// ---------- 인쇄 · PDF ----------
+const refreshMaps = () => [map, imap, smap, omap].forEach(m => m.invalidateSize());
+const recenter = () => { const b = st.sel != null ? BL[st.sel] : null; if (b) { map.setView(b.ll, 16, { animate: false }); imap.setView(b.ll, 16, { animate: false }); smap.setView(b.ll, st.rad > 600 ? 15 : (st.rad > 350 ? 16 : 17), { animate: false }); } omap.setView(OFFICE, 17, { animate: false }); };
+window.addEventListener('beforeprint', () => { updatePrintInfo(); refreshMaps(); recenter(); });
+window.addEventListener('afterprint', () => { refreshMaps(); recenter(); });
+$('#btnPrint').addEventListener('click', () => { updatePrintInfo(); refreshMaps(); setTimeout(() => window.print(), 300); });
+$('#btnPdf').addEventListener('click', async () => {
+  if (!window.html2pdf) { alert('PDF 모듈을 불러오지 못했습니다. 인쇄 창에서 "PDF로 저장"을 선택해 주세요.'); window.print(); return; }
+  const btn = $('#btnPdf'); btn.disabled = true; btn.textContent = '⏳ 생성 중...';
+  updatePrintInfo(); document.body.classList.add('pdf-mode'); window.scrollTo(0, 0); refreshMaps(); recenter();
+  await new Promise(r => setTimeout(r, 1800));
+  const b = st.sel != null ? BL[st.sel] : null;
+  const name = `세종시상가TOP10_${st.dong || '전체'}_${TYPE[st.t]}_${b ? b.n.replace(/[\\/:*?"<>|()]/g, '') + '_' : ''}${toInt(new Date())}.pdf`;
+  try {
+    await html2pdf().set({ margin: [6, 6, 6, 6], filename: name, image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#f4f6f8', scrollY: 0 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.kpi', '.it', '.inf', '.rank li', 'tr', '.office'] } }).from(document.body).save();
+  } catch (err) { console.error(err); alert('PDF 생성 중 오류가 발생했습니다. 인쇄 창에서 "PDF로 저장"을 이용해 주세요.'); }
+  document.body.classList.remove('pdf-mode'); refreshMaps(); recenter(); btn.disabled = false; btn.textContent = '📄 PDF';
+});
+
+// ---------- 사무소 약도 ----------
+const omap = L.map('omap', { scrollWheelZoom: false }).setView(OFFICE, 17); tile().addTo(omap);
+L.marker(OFFICE, { icon: L.divIcon({ className: 'omk', html: '🏠 세종국제공인중개사사무소', iconSize: null, iconAnchor: [95, 40] }) }).addTo(omap);
+L.circleMarker(OFFICE, { radius: 7, color: '#fff', weight: 3, fillColor: '#2f9e44', fillOpacity: 1 }).bindPopup('<b>세종국제공인중개사사무소</b><br>세종시 한누리대로 169 세종국제부동산<br>세종행복타워 107호<br>☎ 010-5158-5800<br><a href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48042,127.26192" target="_blank" rel="noopener">길찾기</a> · <a href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">네이버 플레이스</a>').addTo(omap);
+A.pois.filter(p => p[0] === 'brt' && dist(OFFICE, [p[2], p[3]]) < 700).forEach(p => L.circleMarker([p[2], p[3]], { radius: 6, color: '#fff', weight: 2, fillColor: '#e03131', fillOpacity: 1 }).bindTooltip('🚍 BRT ' + esc(p[1]) + ' · ' + mtxt(dist(OFFICE, [p[2], p[3]])), { permanent: true, direction: 'right', className: 'mlabel' }).addTo(omap));
+
+// ---------- 카카오맵 · 네이버지도 ----------
+// 지도 API 키를 넣으면 카카오/네이버 지도가 직접 그려집니다 (세종국제부동산 위치가 중심 + 마커).
+const KAKAO_JS_KEY = '';
+const NAVER_MAP_KEY = '';
+const BIZ = { name: '세종국제부동산', full: '세종국제공인중개사사무소', ll: OFFICE, kakao: 'https://place.map.kakao.com/655634787', naver: 'https://naver.me/xS1NrQVr' };
+const loadScript = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+const bizDone = {};
+async function showBiz(m) {
+  document.querySelectorAll('#segBiz button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#bizKakao').hidden = m !== 'kakao'; $('#bizNaver').hidden = m !== 'naver';
+  if (bizDone[m]) return; bizDone[m] = true;
+  const label = `<div style="padding:6px 10px;font-weight:800;font-size:13px;white-space:nowrap">🏠 ${BIZ.name} ☎ 010-5158-5800</div>`;
+  if (m === 'kakao') {
+    const el = $('#bizKakao');
+    if (KAKAO_JS_KEY) { try { await loadScript(`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false`); kakao.maps.load(() => { const pos = new kakao.maps.LatLng(...BIZ.ll); const km = new kakao.maps.Map(el, { center: pos, level: 3 }); const mk = new kakao.maps.Marker({ position: pos, map: km }); new kakao.maps.InfoWindow({ content: label }).open(km, mk); }); return; } catch (e) { console.warn(e); } }
+    // 카카오 장소페이지 상단 로드뷰 사진(이면도로 방향)은 잘라내고, BRT 한누리대로변 사진을 대신 표시
+    el.innerHTML = `<div class="kk"><div class="hero" style="background-image:url('../assets/office-building.webp')"><span class="tag">카카오맵</span><div class="cap"><b>${BIZ.full}</b><span>BRT 한누리대로변 · 세종행복타워 1동 107호 · ☎ 010-5158-5800</span></div></div><div class="crop"><iframe src="${BIZ.kakao}" title="카카오맵 - ${BIZ.full}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>`;
+  } else {
+    const el = $('#bizNaver');
+    if (NAVER_MAP_KEY) { try { await loadScript(`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${NAVER_MAP_KEY}`); const pos = new naver.maps.LatLng(...BIZ.ll); const nm = new naver.maps.Map(el, { center: pos, zoom: 17 }); const mk = new naver.maps.Marker({ position: pos, map: nm }); new naver.maps.InfoWindow({ content: label }).open(nm, mk); return; } catch (e) { console.warn(e); } }
+    el.innerHTML = `<div class="nvcard"><div class="big">🟢 네이버 플레이스</div><div style="font-size:18px;font-weight:800;color:var(--navy)">${BIZ.full}</div><div>세종시 한누리대로 169 세종국제부동산 (세종행복타워 107호)<br>☎ 010-5158-5800</div><a href="${BIZ.naver}" target="_blank" rel="noopener">네이버지도에서 세종국제부동산 보기 →</a><small>네이버는 지도를 다른 홈페이지 안에 바로 띄우는 것을 허용하지 않아 새 창으로 열립니다. 네이버 지도 API 키를 등록하면 이 자리에 네이버 지도가 바로 표시됩니다.</small></div>`;
+  }
+}
+$('#segBiz').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showBiz(b.dataset.m); });
+
+document.querySelectorAll('.photos img,.ceo').forEach(i => i.addEventListener('click', () => { $('#lightbox img').src = i.src; $('#lightbox').style.display = 'grid'; }));
+$('#lightbox').addEventListener('click', () => $('#lightbox').style.display = 'none');
+$('#genAt').textContent = `데이터 갱신 ${S.generated.slice(0, 10)}`;
+$('#dataNote').textContent = `실거래 ${fmtD(MIND)} ~ ${fmtD(MAXD)} (최신 신고일 기준)`;
+showBiz('kakao');
+initPickers();
+renderAuction();
+setPeriod('year'); render();
+window.addEventListener('load', () => { refreshMaps(); if (st.sel != null) { renderNear(BL[st.sel]); renderStores(BL[st.sel]); } });
+</script>
+</body>
+</html>

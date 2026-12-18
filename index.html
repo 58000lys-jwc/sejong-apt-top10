@@ -294,7 +294,7 @@ body.pdf-mode #bizmap{display:none}
         <p>📍 세종시 한누리대로 169 세종국제부동산<br>(나성동, 세종행복타워 107호)</p>
         <p style="color:var(--mut);font-size:12px">아파트 매매 · 전세 · 월세 · 상가 · 분양 · 토지 상담</p>
         <a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵 장소 열기</a>
-        <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48023,127.26185" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+        <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48042,127.26192" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
         <a class="mapbtn naver" href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">🟢 네이버 플레이스 열기</a>
       </aside>
     </div>
@@ -314,7 +314,7 @@ body.pdf-mode #bizmap{display:none}
           <p style="font-size:12.5px;color:#9fb0c6">아파트 매매 · 전세 · 월세 · 상가 · 분양 · 토지 상담 / 세종 BRT 나성동 인근</p>
           <div class="links">
             <a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵에서 보기</a>
-            <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48023,127.26185" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+            <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48042,127.26192" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
             <a class="mapbtn naver" href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">🟢 네이버 플레이스</a>
           </div>
         </div>
@@ -327,7 +327,7 @@ body.pdf-mode #bizmap{display:none}
     </div>
     <div><h3 style="margin:0 0 10px;color:#fff;font-size:16px">🧭 찾아오시는 길</h3>
       <div class="links" style="margin:0 0 10px"><a class="mapbtn kakao" href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">🟡 카카오맵에서 보기</a>
-            <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48023,127.26185" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+            <a class="mapbtn kakao" href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48042,127.26192" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
             <a class="mapbtn naver" href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">🟢 네이버 플레이스</a></div><div id="omap"></div></div>
   </div>
   <div class="copy">데이터: 국토교통부 아파트 매매·전월세 실거래가(공공데이터포털), 소상공인시장진흥공단 상가(상권)정보, © OpenStreetMap contributors · <span id="genAt"></span> · 실거래가는 계약 후 30일 내 신고되어 최근 거래는 추가될 수 있습니다.</div>
@@ -344,7 +344,7 @@ body.pdf-mode #bizmap{display:none}
 const D = window.DATA;
 const C = D.complexes;
 const TYPE = ['매매', '전세', '월세'];
-const OFFICE = [36.48023, 127.26185];
+const OFFICE = [36.48042, 127.26192];
 // ---------- 유틸 ----------
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -646,7 +646,7 @@ segBind('#segType', 't', 't', Number); $('#segType').addEventListener('click', (
 // ---------- 사무소 약도 ----------
 const omap = L.map('omap', { scrollWheelZoom: false }).setView(OFFICE, 17); tile().addTo(omap);
 L.marker(OFFICE, { icon: L.divIcon({ className: 'omk', html: '🏠 세종국제공인중개사사무소', iconSize: null, iconAnchor: [95, 40] }) }).addTo(omap);
-L.circleMarker(OFFICE, { radius: 7, color: '#fff', weight: 3, fillColor: '#2f9e44', fillOpacity: 1 }).bindPopup('<b>세종국제공인중개사사무소</b><br>세종시 한누리대로 169 세종국제부동산<br>세종행복타워 107호<br>☎ 010-5158-5800<br><a href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48023,127.26185" target="_blank" rel="noopener">길찾기</a> · <a href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">네이버 플레이스</a>').addTo(omap);
+L.circleMarker(OFFICE, { radius: 7, color: '#fff', weight: 3, fillColor: '#2f9e44', fillOpacity: 1 }).bindPopup('<b>세종국제공인중개사사무소</b><br>세종시 한누리대로 169 세종국제부동산<br>세종행복타워 107호<br>☎ 010-5158-5800<br><a href="https://place.map.kakao.com/655634787" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.kakao.com/link/to/%EC%84%B8%EC%A2%85%EA%B5%AD%EC%A0%9C%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C,36.48042,127.26192" target="_blank" rel="noopener">길찾기</a> · <a href="https://naver.me/xS1NrQVr" target="_blank" rel="noopener">네이버 플레이스</a>').addTo(omap);
 D.pois.filter(p => p[0] === 'brt' && dist(OFFICE, [p[2], p[3]]) < 700).forEach(p => L.circleMarker([p[2], p[3]], { radius: 6, color: '#fff', weight: 2, fillColor: '#e03131', fillOpacity: 1 }).bindTooltip('🚍 BRT ' + esc(p[1]) + ' · ' + mtxt(dist(OFFICE, [p[2], p[3]])), { permanent: true, direction: 'right', className: 'mlabel' }).addTo(omap));
 
 // 사진 확대
